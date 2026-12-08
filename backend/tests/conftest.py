@@ -5,11 +5,10 @@ import uuid
 import zlib
 
 # Tests use their own database and Redis db, never the dev data. Hosts/ports come from the environment so the same
-# tests run on the host (the scratch stack on localhost:24012) and inside the docker network (db:5432). The default
-# deliberately is NOT the stable stack (24002), so a bare `pytest` can never touch its server.
+# tests run on the host (localhost:24002) and inside the docker network (db:5432).
 _HOST = os.environ.get("APP_HOST", "localhost")
-_DEV_DB = os.environ.get("DATABASE_URL", f"postgresql+asyncpg://vitawright:vitawright@{_HOST}:{os.environ.get('SCRATCH_PG_PORT', '24012')}/vitawright")
-_DEV_REDIS = os.environ.get("REDIS_URL", f"redis://{_HOST}:{os.environ.get('SCRATCH_REDIS_PORT', '24013')}/0")
+_DEV_DB = os.environ.get("DATABASE_URL", f"postgresql+asyncpg://vitawright:vitawright@{_HOST}:{os.environ.get('PG_PORT', '24002')}/vitawright")
+_DEV_REDIS = os.environ.get("REDIS_URL", f"redis://{_HOST}:{os.environ.get('REDIS_PORT', '24003')}/0")
 TEST_DB_URL = re.sub(r"/[^/]+$", "/vitawright_test", _DEV_DB)
 PLAIN_TEST_DB_URL = TEST_DB_URL.replace("+asyncpg", "")
 ADMIN_DB_URL = re.sub(r"/[^/]+$", "/postgres", _DEV_DB).replace("+asyncpg", "")

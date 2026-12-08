@@ -37,7 +37,7 @@ from pydantic import BaseModel, Field
 from .. import usage
 from ..domain.catalog import LAYOUTS, TEMPLATES
 from ..observability import tracing
-from ..domain.diff import diff_resumes
+from ..domain.diff import diff_resumes, field_changes
 from ..domain.models import Resume
 from ..domain.ops import OP_NAMES, Op, apply_ops
 from .llm import LLM
@@ -183,6 +183,17 @@ def allowed_text(messages: list[dict[str, Any]], memory: str = "") -> str:
 def _replay(original: dict[str, Any], ops: list[dict[str, Any]], allowed: str | None = None):
     """Apply coalesced ops to the CV as it was; if anything fails to apply, report that so callers can fall back."""
     return apply_ops(Resume.model_validate(original), [Op(**o) for o in coalesce(ops)], allowed)
+
+
+def review_items(original: dict[str, Any], ops: list[dict[str, Any]], summaries: list[str]) -> list[dict[str, Any]]:
+    """One reviewable item per change, each with its own before/after against the CV as the earlier changes leave it."""
+    cv = Resume.model_validate(original)
+    items = []
+    for i, (op, summary) in enumerate(zip(ops, summaries)):
+        after = apply_ops(cv, [Op(**op)]).resume
+        items.append({"index": i, "summary": summary, "changes": field_changes(cv, after)})
+        cv = after
+    return items
 
 
 def to_ops(plan: AgentPlan) -> list[Op]:
@@ -472,7 +483,7 @@ def build_graph(llm: LLM | None, checkpointer: Any = None, use_decompose: bool =
         # Pauses the run here. The value is what the caller sees; the resume value is the user's decision.
         decision = interrupt(
             {
-                "items": [{"index": i, "summary": s} for i, s in enumerate(state.get("applied", []))],
+                "items": review_items(state["original"], state.get("applied_ops", []), state.get("applied", [])),
                 "skipped": state.get("skipped", []),
                 "reply": state.get("summary") or state["plan"].get("reply") or state.get("first_reply", ""),
             }

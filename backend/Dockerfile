@@ -1,5 +1,5 @@
-# The API image: Python + Chromium (for PDF rendering). Runs as-is on the scratch and stable stacks and on Railway;
-# docker-compose.hot.yml bind-mounts the code and adds --reload for development.
+# The API image: Python + Chromium (for PDF rendering). Runs as-is on Railway;
+# locally docker-compose.yml bind-mounts the code and adds --reload.
 FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 \

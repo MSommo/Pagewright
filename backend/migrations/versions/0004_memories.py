@@ -1,6 +1,6 @@
 """Memory: things the assistant should remember about a person, searchable by meaning (pgvector).
 
-Needs the `vector` extension (the scratch stack uses the pgvector/pgvector image). Rows belong to a persona and go with it.
+Needs the `vector` extension (the local stack uses the pgvector/pgvector image). Rows belong to a persona and go with it.
 No ANN index on purpose: a household has tens of memories per person, and an exact scan is both faster and exact at that size.
 
 Revision ID: 0004

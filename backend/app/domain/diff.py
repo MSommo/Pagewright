@@ -107,3 +107,60 @@ def diff_resumes(old: Resume, new: Resume) -> list[str]:
         if all(olds[i].zone == news[i].zone for i in shown_old):
             out.append("Reordered the sections")
     return out
+
+
+def _text(value: Any) -> str:
+    if isinstance(value, list):
+        return "\n".join(f"• {v}" for v in value)
+    if isinstance(value, bool):
+        return "Yes" if value else "No"
+    return "" if value is None else str(value)
+
+
+_FIELD_NAMES = {"firstName": "First name", "lastName": "Last name", "birthDate": "Birth date", "birthPlace": "Birth place", "job": "Job title format", "url": "URL"}
+
+
+def _name(key: str) -> str:
+    return _FIELD_NAMES.get(key, key.capitalize())
+
+
+def _fields(r: Resume) -> dict[tuple[str, ...], tuple[str, str]]:
+    """Every visible value of a CV as key -> (label, text), keyed by ids so two versions line up."""
+    out: dict[tuple[str, ...], tuple[str, str]] = {("layout",): ("Layout", get_layout(r.layoutId).name)}
+    basics = r.basics.model_dump()
+    basics.update(basics.pop("address", {}))
+    for k, v in basics.items():
+        out[("basics", k)] = (_name(k), _text(v))
+    for s in r.sections:
+        data = s.model_dump(exclude={"id", "kind", "items", "zone"})
+        for k, v in data.items():
+            out[(s.id, k)] = (f"{s.title} · {_name(k)}", _text(v))
+        out[(s.id, "zone")] = (f"{s.title} · Column", _zone_label(r.layoutId, s.zone) if s.zone else "Not shown")
+        for it in _items(s):
+            for k, v in it.model_dump(exclude={"id"}).items():
+                out[(s.id, it.id, k)] = (f"{s.title} · {_item_label(s, it)} · {_name(k)}", _text(v))
+    return out
+
+
+def _orders(r: Resume) -> dict[str, tuple[str, dict[str, str]]]:
+    """The ordered things of a CV: the shown sections, and the items of each section."""
+    out = {"": ("Section order", {s.id: s.title for s in r.sections if s.zone is not None})}
+    for s in r.sections:
+        out[s.id] = (f"{s.title} · Order", {i.id: _item_label(s, i) for i in _items(s)})
+    return out
+
+
+def field_changes(old: Resume, new: Resume) -> list[dict[str, str]]:
+    """The full before and after text of everything that differs, so a person can read a change before accepting it."""
+    a, b = _fields(old), _fields(new)
+    out: list[dict[str, str]] = []
+    for key in {**a, **b}:  # old order first, then what is new
+        before, after = a.get(key, ("", ""))[1], b.get(key, ("", ""))[1]
+        if before != after:
+            out.append({"label": (b.get(key) or a[key])[0], "before": before, "after": after})
+    orders = _orders(old)
+    for key, (label, now) in _orders(new).items():
+        was = orders.get(key, ("", {}))[1]
+        if [i for i in was if i in now] != [i for i in now if i in was]:
+            out.append({"label": label, "before": _text(list(was.values())), "after": _text(list(now.values()))})
+    return out

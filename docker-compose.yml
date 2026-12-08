@@ -1,35 +1,35 @@
-# VitaWright, SCRATCH stack: a throwaway copy for testing work in progress. `make stack`  →  http://localhost:24010 (APP_HOST:WEB_PORT)
-#
-# Completely separate from the stable stack (docker-compose.stable.yml), which holds your real data:
-#   • its own project name, containers, network and database volume (so migrations here can never touch real data)
-#   • its own host ports (web 24010, api 24011, postgres 24012, redis 24013; the Makefile can move them: WEB_PORT, API_PORT, SCRATCH_PG_PORT, SCRATCH_REDIS_PORT)
-#   • images are built from the working tree and run as-is: NO bind mounts and NO hot reload
-#     (opt in with `make stack HOT=1`, which layers docker-compose.hot.yml on top)
-# Throw it away completely with `make scratch-reset`.
-name: vitawright-scratch
+# VitaWright, the local stack: built from the working tree and hot reloaded (Vite HMR + uvicorn --reload).
+# `make stack`  →  http://localhost:24000 (APP_HOST:WEB_PORT). It holds your real data: `make db-backup` dumps it.
+name: vitawright
 
-x-api-env: &api-env
+x-api: &api
+  build: ./backend
+  image: vitawright-api
   env_file:
     - path: .env            # GEMINI_API_KEY lives here; optional so a fresh clone still starts (AI is simply off)
       required: false
   environment: &api-environment
     DATABASE_URL: postgresql+asyncpg://vitawright:vitawright@db:5432/vitawright
     REDIS_URL: redis://redis:6379/0
-    PUBLIC_URL: ${PUBLIC_URL:-http://${APP_HOST:-localhost}:${WEB_PORT:-24010}}   # what people open in a browser: used in invite links
-    API_HOST: 0.0.0.0             # the image's CMD runs uvicorn on :8100 (PORT), trusting proxy headers only from private addresses (nginx)
-    FRONTEND_URL: http://web:8080      # headless Chrome in the api container loads the app from nginx to render PDFs
+    PUBLIC_URL: ${PUBLIC_URL:-http://${APP_HOST:-localhost}:${WEB_PORT:-24000}}   # what people open in a browser: used in invite links
+    API_HOST: 0.0.0.0
+    FRONTEND_URL: http://web:5173      # headless Chrome in the api container loads the app from here to render PDFs
+  volumes:
+    - ./backend:/app
+    - ./src:/src:ro                    # read by the catalog-parity test
 
 services:
   db:
-    image: pgvector/pgvector:pg16  # Postgres 16 with the pgvector extension (memory search). Debian-based, so the data volume is not shared with alpine builds.
+    image: pgvector/pgvector:pg16  # Postgres 16 with the pgvector extension (memory search)
+    restart: unless-stopped
     environment:
       POSTGRES_USER: vitawright
-      POSTGRES_PASSWORD: vitawright   # local development only
+      POSTGRES_PASSWORD: vitawright   # local use only
       POSTGRES_DB: vitawright
     ports:
-      - "127.0.0.1:${SCRATCH_PG_PORT:-24012}:5432"        # for host tools; containers use db:5432
+      - "127.0.0.1:${PG_PORT:-24002}:5432"        # for host tools; containers use db:5432
     volumes:
-      - scratch-pgdata:/var/lib/postgresql/data
+      - vitawright-pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U vitawright -d vitawright"]
       interval: 5s
@@ -38,9 +38,10 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     command: ["redis-server", "--save", "", "--appendonly", "no"]   # cache only: no persistence needed
     ports:
-      - "127.0.0.1:${SCRATCH_REDIS_PORT:-24013}:6379"
+      - "127.0.0.1:${REDIS_PORT:-24003}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -48,10 +49,11 @@ services:
       retries: 10
 
   api:
-    <<: *api-env
-    build: ./backend
+    <<: *api
+    restart: unless-stopped
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8100", "--proxy-headers", "--reload", "--reload-dir", "app"]
     ports:
-      - "127.0.0.1:${API_PORT:-24011}:8100"
+      - "127.0.0.1:${API_PORT:-24001}:8100"
     shm_size: 1gb                      # Chrome needs more than Docker's default 64MB /dev/shm
     depends_on:
       db: { condition: service_healthy }
@@ -65,21 +67,35 @@ services:
   web:
     build:
       context: .
-      dockerfile: Dockerfile.web.static   # the built app served by nginx, same as the stable stack
+      dockerfile: Dockerfile.web       # the Vite dev server
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8100         # Vite proxies /api here
+      DEV_WEB_PORT: "5173"             # container-internal; the host side is WEB_PORT
+      VITE_ALLOWED_HOSTS: ${VITE_ALLOWED_HOSTS:-}
     ports:
-      - "127.0.0.1:${WEB_PORT:-24010}:8080"
+      # WEB_BIND=0.0.0.0 in .env opens the app to your local network (plain HTTP, dev server: trusted networks only).
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-24000}:5173"
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./index.html:/app/index.html
+      - ./vite.config.ts:/app/vite.config.ts
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./package.json:/app/package.json
+      - ./package-lock.json:/app/package-lock.json
+      - web-node-modules:/app/node_modules
     depends_on:
       api: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]   # not "localhost": Alpine resolves it to ::1, Vite listens on IPv4
       interval: 5s
       timeout: 5s
-      retries: 12
+      retries: 24
 
   # MCP server (stdio), launched on demand:  docker compose run --rm -T mcp
   mcp:
-    <<: *api-env
-    build: ./backend
+    <<: *api
     profiles: ["mcp"]
     command: ["python", "-m", "app.mcp_server"]
     environment:
@@ -91,4 +107,5 @@ services:
       redis: { condition: service_healthy }
 
 volumes:
-  scratch-pgdata:
+  vitawright-pgdata:
+  web-node-modules:

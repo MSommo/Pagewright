@@ -97,11 +97,11 @@ jobs:
       run:
         working-directory: backend
 
-    # The service containers above publish these ports on the runner (the same ones as the local scratch stack).
+    # The service containers above publish these ports on the runner (the same ones as the local stack).
     env:
       APP_HOST: localhost
-      SCRATCH_PG_PORT: 5434
-      SCRATCH_REDIS_PORT: 6381
+      PG_PORT: 5434
+      REDIS_PORT: 6381
 
     steps:
       - uses: actions/checkout@v4
@@ -117,6 +117,6 @@ jobs:
       # The live-Gemini evals are excluded by the pytest config (-m 'not live'); the API key is a dummy.
       - name: Run tests
         env:
-          DATABASE_URL: postgresql+asyncpg://vitawright:vitawright@${{ env.APP_HOST }}:${{ env.SCRATCH_PG_PORT }}/vitawright
-          REDIS_URL: redis://${{ env.APP_HOST }}:${{ env.SCRATCH_REDIS_PORT }}/0
+          DATABASE_URL: postgresql+asyncpg://vitawright:vitawright@${{ env.APP_HOST }}:${{ env.PG_PORT }}/vitawright
+          REDIS_URL: redis://${{ env.APP_HOST }}:${{ env.REDIS_PORT }}/0
         run: uv run pytest -q

@@ -21,7 +21,7 @@ connecting somewhere unexpected.
 ## Network exposure
 
 - Only the **web** service (nginx) has a public domain. The API, Postgres and Redis are reached over Railway's
-  private network only. Locally, every published port is bound to `127.0.0.1`. `make stable-expose` opens the web
+  private network only. Locally, every published port is bound to `127.0.0.1`. `WEB_BIND=0.0.0.0` in `.env` opens the web
   port only.
 - The API docs (`/docs`, `/redoc`, `/openapi.json`) are not served in production. Locally they aren't reachable through
   nginx either (only `/api/` is proxied).

@@ -29,7 +29,7 @@ def truth_resume() -> Resume:
         }).json()
         doc = c.post(f"/personas/{p['id']}/resumes", json={"template": "sample", "layoutId": "sidebar"}).json()
         pdf = c.post(f"/resumes/{doc['id']}/pdf")
-        assert pdf.status_code == 200 and pdf.content[:5] == b"%PDF-", "needs the scratch stack with PDF rendering"
+        assert pdf.status_code == 200 and pdf.content[:5] == b"%PDF-", "needs the running stack with PDF rendering"
         truth_resume.pdf = pdf.content  # type: ignore[attr-defined]
         c.delete(f"/personas/{p['id']}")
         return Resume.model_validate(doc["resume"])
