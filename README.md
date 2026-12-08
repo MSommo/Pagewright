@@ -27,60 +27,36 @@ flowchart LR
 
 ## Run it
 
-You need Docker and a Gemini key. There are **two completely separate stacks**, so work in progress can never disturb the app you actually use:
-
-| | **Stable** (`make stable-*`) | **Scratch** (`make stack`, …) |
-|---|---|---|
-| Purpose | The app you use, with your real data | A throwaway copy for testing changes |
-| Built from | A git tag (`stable-1`), never the working tree | The working tree |
-| Code in containers | Baked into the image: no bind mounts, no hot reload | Baked in too (`HOT=1` adds bind mounts and hot reload) |
-| Web (nginx) | **24000** | **24010** |
-| API / Postgres / Redis | 24001 / 24002 / 24003 (`STABLE_API_PORT`, `STABLE_PG_PORT`, `STABLE_REDIS_PORT`) | 24011 / 24012 / 24013 (`API_PORT`, `SCRATCH_PG_PORT`, `SCRATCH_REDIS_PORT`) |
-| Data | volume `vitawright_vitawright-pgdata` | volume `vitawright-scratch_scratch-pgdata` (empty, disposable) |
+You need Docker and a Gemini key. There is **one local stack**, built from the working tree and hot reloaded (Vite HMR and `uvicorn --reload`).
 
 ```bash
 cp .env.example .env                 # add GEMINI_API_KEY
-
-# Scratch: try the current code
-make stack                           # build from the working tree, start, wait until healthy → http://localhost:24010
-make stack HOT=1                     # same, with hot reload (Vite HMR + uvicorn --reload)
-make test                            # backend tests against the scratch database
-make scratch-reset                   # wipe the scratch stack completely (asks first)
-
-# Stable: the app you use
-make stable-build                    # build images from git tag stable-1 (STABLE_TAG=… for another tag)
-make stable-up                       # start / update → http://localhost:24000
-make stable-expose                   # reachable from your local network (see below); make stable-hide undoes it
-make stable-backup                   # dump the real database to backups/
+make stack                           # build, start, wait until healthy → http://localhost:24000
+make test                            # backend tests (own test database)
+make db-backup                       # dump your database to backups/
 ```
 
-`make` lists every target (logs, MCP, graph, personas, PDFs, migrations…). If something already uses a port, `make` names the process and you can override it, e.g. `make stack WEB_PORT=24040`. Every address the Makefile prints or uses is built from variables (`APP_HOST`, `WEB_PORT`, `API_PORT`, `SCRATCH_PG_PORT`, `SCRATCH_REDIS_PORT`, `DEV_WEB_PORT`, `MCP_HOST`, `MCP_HTTP_PORT`), and the API itself has no built-in database or Redis address: they come from the environment (`.env.example` lists the local values).
+`make` lists every target (logs, MCP, graph, users, migrations…). If something already uses a port, `make` names the process and you can override it, e.g. `make stack WEB_PORT=24040`.
 
-**To release a new stable build:** commit, `git tag -a stable-2 -m "…"`, `make stable-build STABLE_TAG=stable-2`, then `make stable-up STABLE_TAG=stable-2`. The database is migrated on startup, so take a `make stable-backup` first.
+**Your data** lives in the volume `vitawright_vitawright-pgdata`. Migrations in the working tree are applied to it when the API starts or reloads, so run `make db-backup` before working on one.
 
-**Local network.** `make stable-expose` publishes only the web port on all interfaces (`http://<your-ip>:24000`, or `http://<hostname>.local:24000`); the API, Postgres and Redis stay on localhost. Traffic is plain HTTP, so passwords and sessions cross that network unencrypted: only do this on a network you trust (not guest Wi-Fi), or put a TLS proxy in front and set `PUBLIC_URL=https://…` in `.env` (cookies then become `Secure`).
+**Local network.** Put `WEB_BIND=0.0.0.0` in `.env` and run `make stack`: the app is then on `http://<your-ip>:24000` (for a `.local` name also set `VITE_ALLOWED_HOSTS`). The API, Postgres and Redis stay on localhost. This is a development server over plain HTTP, so only do it on a network you trust.
 
-Frontend dependency changes need a rebuild (`make build-web`) unless you use `HOT=1`, where the `web` container runs `npm install` on every start.
-
-**Without Docker for the app:** `make infra` starts just the scratch Postgres and Redis, then `make local-api` and `make local-web` run the API and frontend on the host (needs Node 22+, [uv](https://docs.astral.sh/uv/) and Chrome). Host-side commands default to the **scratch** database, never the stable one.
+Frontend dependency changes are picked up when the `web` container restarts; backend ones need `make build-api`.
 
 **Layout parity (required for every layout, including future ones).** A layout must look the same on screen, in the browser's Print dialog and in the downloaded PDF; backgrounds (skill bars, rules, dots) are the usual casualty, which is why the shared `.pg` wrapper forces `print-color-adjust: exact`. `make check-layouts` (needs `make stack`, and `EVAL_LOGIN` / `EVAL_PASSWORD` for a user) renders every layout in the catalog, compares the three side by side (images in `backend/layout-parity/`) and fails if any painted background is missing. A new layout needs no test code, it is picked up from the catalog, but it must pass this before it is merged. Build layouts on `Paginated` and draw bars/rules with CSS backgrounds or borders, never rely on the browser printing them by default.
 
 ### Ports
 
-Every project on this machine owns a block of 100 host ports, so containers from different projects never collide. Only the host side of a published port (`HOST:CONTAINER`) moves; ports inside containers are unchanged. This project's block is **24000-24099**. The stable and the scratch stack use different ports, so both can run together.
+Every project on this machine owns a block of 100 host ports; this project's is **24000-24099**. Only the host side of a published port moves.
 
-| Port | Stable stack | Scratch stack |
-|------|--------------|---------------|
-| Web (nginx) | `24000` `STABLE_WEB_PORT` | `24010` `WEB_PORT` |
-| API | `24001` `STABLE_API_PORT` | `24011` `API_PORT` |
-| PostgreSQL (`127.0.0.1`) | `24002` `STABLE_PG_PORT` | `24012` `SCRATCH_PG_PORT` |
-| Redis (`127.0.0.1`) | `24003` `STABLE_REDIS_PORT` | `24013` `SCRATCH_REDIS_PORT` |
-
-Host tools (outside Docker): Vite dev server `24014` (`DEV_WEB_PORT`, `make local-web`), Vite preview `24015`, MCP over HTTP `24016` (`MCP_HTTP_PORT`).
-
-Override on the command line (`make stack WEB_PORT=24040 API_PORT=24041`) or, for the stable stack, in the git-ignored `stable.env`.
-Only the stable web port can be exposed to the local network (`make stable-expose`); the rest stay on `127.0.0.1`. CI uses its own service ports and does not depend on these.
+| Port | Service |
+|------|---------|
+| `24000` `WEB_PORT` | Web (Vite dev server) |
+| `24001` `API_PORT` | API |
+| `24002` `PG_PORT` | PostgreSQL (`127.0.0.1`) |
+| `24003` `REDIS_PORT` | Redis (`127.0.0.1`) |
+| `24016` `MCP_HTTP_PORT` | MCP over HTTP (`make mcp-http`) |
 
 ## Text formatting
 
@@ -101,7 +77,7 @@ The old `personas` table is now `users`: each person is an account with a sign-i
 - **Authentication.** `POST /api/auth/login` sets an opaque 256-bit session token in an `HttpOnly`, `SameSite=Strict` cookie scoped to `/api` (`Secure` over HTTPS). Only its SHA-256 is stored (`sessions` table), so a database leak yields no usable sessions. Sessions expire after 7 days idle / 30 days absolute, are replaced at every sign-in, and all other sessions end when the password changes. Wrong passwords lock the account for 15 minutes after 5 tries, sign-in is rate-limited per IP, and every failure returns the same message (no account enumeration, equal timing).
 - **Authorisation.** Every route requires a session unless it is explicitly public (`/status`, sign-in, accept-invite): routers are protected by default. Each `{resume_id}` / `{persona_id}` route depends on an ownership check; someone else's CV is a plain 404. `tests/test_auth.py` enumerates the OpenAPI schema and fails if a route is reachable without a session or a CV route skips the ownership check. Roles: `user` and `admin`. **Admins manage accounts only: they cannot read other people's CVs.** The last admin can't be removed, demoted or locked out; deleting an account re-asks for the password.
 - **No registration.** There is no sign-up. An admin prepares a **persona draft** on the Users page (just a name and the sign-in email; no password, nobody can sign in), then generates a one-time invite link when it's ready. The person opens it, chooses a password and the account is complete; they fill in the rest of their details themselves. Drafts are *Draft* (no link yet), *Invited* (link out, valid 72 h; expired links revert to Draft) or *Active*.
-- **Getting accounts.** The first admin comes from the CLI: `make user-create LOGIN=you@example.com FIRST=You ADMIN=1` (or `make stable-user-create …` for the stable stack) prints a one-time link (`/accept#token`, valid 72 h, usable once, stored hashed, in the URL fragment so no server logs it). Your **existing personas became users with no password**, their sign-in email pre-filled from the persona's email: run `make stable-user-admin LOGIN=<your email>` to make yourself admin, then `make stable-user-invite LOGIN=<email>` (or Users page → *Reset password*) to claim each one. Lost password: `make user-invite` / `make user-passwd`.
+- **Getting accounts.** The first admin comes from the CLI: `make user-create LOGIN=you@example.com FIRST=You ADMIN=1` prints a one-time link (`/accept#token`, valid 72 h, usable once, stored hashed, in the URL fragment so no server logs it). Your **existing personas became users with no password**, their sign-in email pre-filled from the persona's email: run `make user-admin LOGIN=<your email>` to make yourself admin, then `make user-invite LOGIN=<email>` (or Users page → *Reset password*) to claim each one. Lost password: `make user-invite` / `make user-passwd`.
 - **CSRF.** Unsafe requests need the `x-vitawright` header and, when the browser sends one, a same-site `Origin`; cookies are `SameSite=Strict`. nginx also sends a CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`, and API responses are `no-store`.
 
 Everything in place, and what production refuses to start without, is listed in [SECURITY.md](SECURITY.md).
@@ -140,7 +116,7 @@ graph TD;
 
 **Memory.** The assistant remembers things about each person, so you don't repeat yourself: style *preferences* ("bullets under 12 words") and *facts* they confirmed ("Staff Engineer at Acme from 2021"). Nothing is saved silently: say "remember that…" in the chat (no approval card, since asking is the consent), or add items in the chat's Memory panel, where every item is listed and can be deleted. Stored per person in Postgres with pgvector (`memories` table, Gemini `gemini-embedding-001` at 768 dimensions; saying the same thing twice keeps one). On each request the writers get all of the person's preferences plus the few facts closest in meaning to the request (cosine distance cutoff 0.38, measured by `make eval-memory`). Memory is context, never truth: the prompt tells the model to trust the CV when they conflict and never to add a remembered fact unasked. If the lookup fails the assistant just runs without it. API: `GET/POST /api/personas/{id}/memories`, `DELETE /api/memories/{id}`; MCP: `list_memories`, `remember`, `forget_memory`. Not built yet: remembering "best bullets from past CVs".
 
-**Database image.** Both stacks run `pgvector/pgvector:pg16` (Debian). The stable stack moved to it in the first pgvector build by dumping the old alpine database (`make stable-backup`) and restoring into a NEW volume, `vitawright_vitawright-pgdata-v2`; the old alpine volume `vitawright_vitawright-pgdata` is still there, untouched, as a rollback (delete it with `docker volume rm vitawright_vitawright-pgdata` once you are happy). To roll back: set `STABLE_TAG=stable-1`, restore the old image and volume lines in `docker-compose.stable.yml` from git history, and `make stable-up`.
+**Database image.** The stack runs `pgvector/pgvector:pg16` (Debian).
 
 **Tailor to a job.** In the chat, "Tailor to a job" takes a pasted posting (the server never fetches URLs). It analyses the posting against your CV into what the role needs, what your CV already shows, and what it lacks (those gaps are never invented), then creates a **new variant CV** and proposes the changes on it in review mode, so the original is never touched. Postings are untrusted web text: only the extracted summary and keywords reach the editing agent, never the raw posting, so instructions hidden in a posting can't steer it. Discarding deletes the variant. API: `POST /api/resumes/{id}/tailor/stream`, then `.../resumes/{variantId}/chat/{runId}/decide`. MCP: `tailor_to_posting`, `list_memories` + `remember` + `forget_memory`, then `decide_proposal` on the variant.
 
@@ -159,17 +135,16 @@ graph TD;
 Lets Claude Desktop / Claude Code list, read, edit, improve and export your CVs. It uses the same database and engine, so edits appear in the editor. (Deleting CVs is deliberately not exposed. `export_pdf` needs the frontend running; from the Docker server, files land in `backend/.data/pdfs/`.)
 
 ```bash
-# Claude Code, against your REAL data (the stable stack must be running: make stable-up)
-claude mcp add vitawright -- docker compose -f "$(pwd)/docker-compose.stable.yml" run --rm -T mcp
+# Claude Code (the stack must be running: make stack)
+claude mcp add vitawright -- docker compose -f "$(pwd)/docker-compose.yml" run --rm -T mcp
 
-# Against the scratch stack instead (empty database, for experiments): make mcp  /  make mcp-local
-#   HTTP instead of stdio (scratch database):  make mcp-http   →  http://127.0.0.1:24016/mcp
+# HTTP instead of stdio:  make mcp-http   →  http://127.0.0.1:24016/mcp
 ```
 
 Claude Desktop (`claude_desktop_config.json`):
 
 ```json
-{ "mcpServers": { "vitawright": { "command": "docker", "args": ["compose", "-f", "/ABSOLUTE/PATH/TO/ResuMaker/docker-compose.stable.yml", "run", "--rm", "-T", "mcp"] } } }
+{ "mcpServers": { "vitawright": { "command": "docker", "args": ["compose", "-f", "/ABSOLUTE/PATH/TO/ResuMaker/docker-compose.yml", "run", "--rm", "-T", "mcp"] } } }
 ```
 
 Tools: `list_personas`, `create_persona`, `list_resumes`, `get_resume`, `create_resume`, `apply_operations` (with `dry_run`), `list_versions`, `diff_version`, `restore_version`, `improve_text`, `ask_assistant`, `propose_changes` + `decide_proposal` (review before applying), `tailor_to_posting`, `export_pdf`. Resource: `resume://{id}`. Prompt: `review_cv`.
@@ -240,6 +215,6 @@ See [docs/ROADMAP.md](docs/ROADMAP.md). Done: phases 1 to 5 and 7. Deferred: [ph
 ## Notes and limits
 
 - **The catalog exists twice** (TypeScript for the UI, Python for the agent/MCP). `backend/tests/test_catalog_parity.py` fails if they drift.
-- **PDFs** are rendered by headless Chrome loading `FRONTEND_URL/preview/<id>`, so the frontend must be reachable by the API (in Docker: `http://web:8080`, i.e. nginx, or `http://web:5173` with `HOT=1`; on Railway the web service's private address). Chrome runs with `--no-sandbox` inside the container; it only ever loads our own page.
+- **PDFs** are rendered by headless Chrome loading `FRONTEND_URL/preview/<id>`, so the frontend must be reachable by the API (in Docker: `http://web:5173`; on Railway the web service's private address). Chrome runs with `--no-sandbox` inside the container; it only ever loads our own page.
 - **The local stacks are not production**: default database password, no Redis password, plain http. For the internet, see [Deployment (Railway)](#deployment-railway).
 - **Concurrent edits:** saves carry the version they were based on; a stale save is rejected (409) and the editor reloads the newer version.

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ApiError, decideProposal, deleteResume, tailorStream, type JobSpec, type Proposal } from '../api/client'
 import { Close, Sparkle } from '../components/icons'
+import { ProposalList } from './ProposalList'
 
 type Stage = 'input' | 'working' | 'review' | 'applying'
 
@@ -92,7 +93,7 @@ export function TailorDialog({ id, onClose }: { id: string; onClose: () => void 
 
   return (
     <div className="modal-backdrop no-print" role="presentation">
-      <section className="modal tailor" role="dialog" aria-label="Tailor to a job">
+      <section className={`modal tailor ${stage === 'review' || stage === 'applying' ? 'wide' : ''}`} role="dialog" aria-label="Tailor to a job">
         <header>
           <h2><Sparkle /> Tailor to a job</h2>
           <span className="tb-grow" />
@@ -127,15 +128,7 @@ export function TailorDialog({ id, onClose }: { id: string; onClose: () => void 
               <>
                 <p>{proposal.reply}</p>
                 <h3>Proposed changes ({picked.size} of {proposal.items.length} selected)</h3>
-                <ul className="applied proposal-list">
-                  {proposal.items.map((it) => (
-                    <li key={it.index}>
-                      <label>
-                        <input type="checkbox" checked={picked.has(it.index)} disabled={stage === 'applying'} onChange={(e) => setPicked((p) => { const n = new Set(p); e.target.checked ? n.add(it.index) : n.delete(it.index); return n })} /> {it.summary}
-                      </label>
-                    </li>
-                  ))}
-                </ul>
+                <ProposalList items={proposal.items} picked={picked} disabled={stage === 'applying'} onToggle={(index, on) => setPicked((p) => { const n = new Set(p); on ? n.add(index) : n.delete(index); return n })} />
                 {proposal.skipped.length > 0 && <p className="skipped">Couldn’t prepare {proposal.skipped.length}: {proposal.skipped.join('; ')}</p>}
                 {error && <p className="skipped">{error}</p>}
                 <div className="proposal-actions">

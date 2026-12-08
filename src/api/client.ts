@@ -233,11 +233,17 @@ export const deleteResume = async (id: string) => void (await request('DELETE', 
 // AI
 export const improve = (body: { kind: string; text: string; instruction?: string; context?: object }) => json<{ text: string; cached: boolean }>('POST', '/ai/improve', body)
 export const chat = (id: string, message: string) => json<ChatResult>('POST', `/resumes/${id}/chat`, { message })
+export interface FieldChange {
+  label: string
+  before: string
+  after: string
+}
+
 /** Changes the assistant proposes in review mode; nothing is applied until `decideProposal`. */
 export interface Proposal {
   runId: string
   reply: string
-  items: { index: number; summary: string }[]
+  items: { index: number; summary: string; changes: FieldChange[] }[]
   skipped: string[]
   changes: string[]
 }

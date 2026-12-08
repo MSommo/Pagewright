@@ -1,5 +1,5 @@
 from app.domain.catalog import sample_resume
-from app.domain.diff import diff_resumes
+from app.domain.diff import diff_resumes, field_changes
 from app.domain.models import EntriesSection, Entry, LevelsSection, Leveled
 from app.domain.ops import Op, apply_ops
 
@@ -79,3 +79,14 @@ def test_diff_matches_what_ops_report():
     assert "Added “Docker” to “Skills”" in changes
     assert any(l.startswith("Headline:") and "“X”" in l for l in changes)
     assert len(changes) == 2  # nothing else is reported
+
+
+def test_field_changes_carry_the_full_before_and_after_text():
+    a = sample_resume()
+    skills = sec(a, "Skills")
+    b = apply_ops(a, [Op(op="update_basics", patch={"headline": "Staff Engineer"}), Op(op="add_item", sectionId=skills.id, patch={"name": "Rust", "level": 4})]).resume
+    out = field_changes(a, b)
+    assert {"label": "Headline", "before": a.basics.headline, "after": "Staff Engineer"} in out
+    assert {"label": "Skills · Rust · Name", "before": "", "after": "Rust"} in out
+    assert len(out) == 3  # headline, name, level: adding an item is not a reorder
+    assert field_changes(a, a) == []

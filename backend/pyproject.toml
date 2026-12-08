@@ -43,7 +43,7 @@ asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
 markers = [
   "live: calls the real Gemini API (needs a real GEMINI_API_KEY); run with `make eval-router`",
-  "stack: needs the running scratch stack (`make stack`); run with `make check-layouts`",
+  "stack: needs the running local stack (`make stack`); run with `make check-layouts`",
 ]
 addopts = "-m 'not live and not stack'"
 

@@ -229,3 +229,43 @@
 .upgrade-bar-text strong { font-size: 13px; font-weight: 600; }
 .upgrade-bar-text small { color: var(--muted); font-size: 12px; }
 .upgrade-bar .upgrade-badge { flex: none; }
+
+/* Review of proposed changes: before and after, side by side */
+/* Opens out of the launcher's corner and folds back into it. */
+.chat { transform-origin: bottom right; animation: chat-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.chat.closing { animation: chat-out 0.18s ease-in forwards; pointer-events: none; }
+@keyframes chat-in { from { opacity: 0; transform: translateY(16px) scale(0.92); } }
+@keyframes chat-out { to { opacity: 0; transform: translateY(16px) scale(0.92); } }
+@media (max-width: 900px) {
+  @keyframes chat-in { from { transform: translateY(100%); } }
+  @keyframes chat-out { to { transform: translateY(100%); opacity: 0; } }
+}
+/* Near-instant rather than none: closing waits for the animation to end. */
+@media (prefers-reduced-motion: reduce) { .chat, .chat.closing { animation-duration: 1ms; } }
+
+/* The chat grows while a proposal waits, and shrinks back once it is decided. */
+.chat { transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.chat.reviewing { width: min(920px, calc(100vw - 40px)); height: calc(100dvh - 100px); }
+@media (max-width: 900px) { .chat.reviewing { width: auto; height: calc(100dvh - var(--tabs-h) - 12px); } }
+@media (prefers-reduced-motion: reduce) { .chat { transition: none; } }
+.msg.proposal { max-width: 100%; align-self: stretch; flex: none; container-type: inline-size; }
+.msg.proposal .proposal-actions { position: sticky; bottom: -14px; margin: 0 -12px -9px; padding: 10px 12px; background: var(--bg); border-top: 1px solid var(--line); }
+.modal.tailor.wide { width: min(980px, 100%); }
+.proposal-list.diff-list { padding: 0; gap: 10px; }
+.proposal-list.diff-list > li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px 10px; font-size: 13px; }
+.proposal-list.diff-list label { font-weight: 600; }
+.diff-list > li.off > :not(label) { opacity: 0.45; }
+.diff-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.diff-side { background: color-mix(in srgb, var(--muted) 6%, transparent); border-radius: 8px; padding: 8px 10px; }
+.diff-side small, .diff-whole dt { font-size: 11px; color: var(--muted); }
+.diff-side .md { margin-top: 4px; overflow-wrap: anywhere; line-height: 1.6; }
+.diff-list .md :is(h1, h2, h3, h4) { font-size: 1.08em; }
+.diff-list .md p { white-space: normal; }
+::highlight(diff-del) { background-color: rgb(179 38 30 / 0.15); color: #b3261e; }
+::highlight(diff-ins) { background-color: rgb(26 127 55 / 0.2); color: #12602a; }
+.diff-whole { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; }
+.diff-whole dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.diff-whole.added { background: color-mix(in srgb, #1a7f37 10%, transparent); }
+.diff-whole.removed { background: color-mix(in srgb, var(--danger) 9%, transparent); }
+@container (max-width: 560px) { .diff-pair { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .diff-pair { grid-template-columns: 1fr; } }

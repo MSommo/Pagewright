@@ -5,6 +5,7 @@ import { Chat, Close, Send, Sparkle, Stop, Target, Trash, Undo } from '../compon
 import { Menu, MenuItem } from '../components/Popover'
 import { useResume } from '../state/ResumeContext'
 import { MemoryDialog } from './MemoryDialog'
+import { ProposalList } from './ProposalList'
 import { TailorDialog } from './TailorDialog'
 import { LockedAssistant, UpgradeNote } from './Upgrade'
 
@@ -42,6 +43,7 @@ export function ChatBubble() {
   const { id, personaId, adopt, flush } = useResume()
   const caps = useCaps()
   const [open, setOpen] = useState(false)
+  const [closing, setClosing] = useState(false) // still on screen while the close animation plays
   const [dial, setDial] = useState(false) // the launcher's two choices: Ask AI / Tailor to a job
   const dialRef = useRef<HTMLDivElement>(null)
   const [msgs, setMsgs] = useState<Msg[]>([])
@@ -54,6 +56,7 @@ export function ChatBubble() {
   const [auto, setAuto] = useState(readAuto)
   const [proposal, setProposal] = useState<Proposal | null>(null)
   const [picked, setPicked] = useState<Set<number>>(new Set())
+  const proposalRef = useRef<HTMLDivElement>(null)
   const loaded = useRef(false)
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -63,15 +66,17 @@ export function ChatBubble() {
   useEffect(() => () => abort.current?.abort(), [])
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'end' })
-  }, [msgs, busy, open])
+    // A proposal is read from its top; everything else follows the end of the conversation.
+    if (proposalRef.current) proposalRef.current.scrollIntoView({ block: 'start' })
+    else endRef.current?.scrollIntoView({ block: 'end' })
+  }, [msgs, busy, open, proposal])
   useEffect(() => {
     if (open) inputRef.current?.focus()
   }, [open])
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') setClosing(true)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -136,6 +141,7 @@ export function ChatBubble() {
     }
   }
 
+  const toggle = (index: number, on: boolean) => setPicked((p) => { const n = new Set(p); on ? n.add(index) : n.delete(index); return n })
   const selection = (): 'all' | number[] => (proposal && picked.size === proposal.items.length ? 'all' : [...picked].sort((a, b) => a - b))
   const approve = () => void decide(selection())
   const approveSession = () => {
@@ -146,7 +152,7 @@ export function ChatBubble() {
   // Hotkeys for the review card: A approve, R reject, S approve all for this session, Ctrl/Cmd+Enter approve from anywhere.
   // The message box is disabled while a proposal waits, so plain letters are never typed into it.
   useEffect(() => {
-    if (!open || !proposal || busy) return // a closed panel must never act on keys
+    if (!open || closing || !proposal || busy) return // a closed panel must never act on keys
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault()
@@ -232,7 +238,7 @@ export function ChatBubble() {
         </div>
       )}
       {open && (
-        <section className="chat no-print" role="dialog" aria-label="AI assistant">
+        <section className={`chat no-print ${proposal ? 'reviewing' : ''} ${closing ? 'closing' : ''}`} role="dialog" aria-label="AI assistant" onAnimationEnd={(e) => e.target === e.currentTarget && closing && (setOpen(false), setClosing(false))}>
           <header>
             <h2><Sparkle /> AI assistant</h2>
             <span className="tb-grow" />
@@ -240,7 +246,7 @@ export function ChatBubble() {
               <MenuItem onSelect={() => setMemoryOpen(true)} icon={<Sparkle />}>What I remember about this person</MenuItem>
               <MenuItem onSelect={() => void clear()} icon={<Trash />} disabled={msgs.length === 0}>Clear conversation</MenuItem>
             </Menu>
-            <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="Close assistant"><Close /></button>
+            <button type="button" className="icon-btn" onClick={() => setClosing(true)} aria-label="Close assistant"><Close /></button>
           </header>
 
           <div className="chat-log" aria-live="polite">
@@ -268,18 +274,10 @@ export function ChatBubble() {
             ))}
             {busy && <div className="msg assistant"><p className="ai-status"><Sparkle className="spin" /> {status}</p></div>}
             {proposal && (
-              <div className="msg assistant proposal">
+              <div className="msg assistant proposal" ref={proposalRef}>
                 <p>{proposal.reply}</p>
                 <p><strong>Review the proposed changes:</strong></p>
-                <ul className="applied">
-                  {proposal.items.map((it) => (
-                    <li key={it.index}>
-                      <label>
-                        <input type="checkbox" checked={picked.has(it.index)} disabled={busy} onChange={(e) => setPicked((p) => { const n = new Set(p); e.target.checked ? n.add(it.index) : n.delete(it.index); return n })} /> {it.summary}
-                      </label>
-                    </li>
-                  ))}
-                </ul>
+                <ProposalList items={proposal.items} picked={picked} disabled={busy} onToggle={toggle} />
                 {proposal.skipped.length > 0 && <p className="skipped">Couldn’t prepare {proposal.skipped.length}: {proposal.skipped.join('; ')}</p>}
                 <div className="proposal-actions">
                   <button type="button" className="btn small primary" disabled={busy || picked.size === 0} onClick={approve}>Approve{picked.size === proposal.items.length ? '' : ` ${picked.size} selected`} <kbd>A</kbd></button>
