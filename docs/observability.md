@@ -1,6 +1,6 @@
 # Observability
 
-How to tell that ResuMaker is broken, slow or expensive before anyone has to report it (issue #24), and how much each person
+How to tell that VitaWright is broken, slow or expensive before anyone has to report it (issue #24), and how much each person
 uses the AI (issue #25). Everything here is **off unless configured**, and never handles CV content, chat text, emails
 or other personal data: ids, counts, durations and outcomes only.
 

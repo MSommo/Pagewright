@@ -1,4 +1,4 @@
-# ResuMaker, STABLE stack: the app you use, with your real data.
+# VitaWright, STABLE stack: the app you use, with your real data.
 #
 # It only references pre-built, tagged images (`make stable-build`), so `docker compose up` can never rebuild it from the
 # working tree, and there are no bind mounts: editing files in this repo cannot change what is running here.

@@ -43,7 +43,7 @@ def create_app(infra: Infra | None = None) -> FastAPI:
 
     # The API description is a map for attackers too: development only.
     docs = {} if not settings.production else {"docs_url": None, "redoc_url": None, "openapi_url": None}
-    app = FastAPI(title="ResuMaker API", version="0.1.0", lifespan=lifespan, dependencies=[Depends(require_app_header)], **docs)
+    app = FastAPI(title="VitaWright API", version="0.1.0", lifespan=lifespan, dependencies=[Depends(require_app_header)], **docs)
 
     origins = [o for o in (settings.frontend_url, *settings.cors_origins) if o]
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"], allow_credentials=False)

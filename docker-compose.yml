@@ -1,4 +1,4 @@
-# ResuMaker, SCRATCH stack: a throwaway copy for testing work in progress. `make stack`  →  http://localhost:24010 (APP_HOST:WEB_PORT)
+# VitaWright, SCRATCH stack: a throwaway copy for testing work in progress. `make stack`  →  http://localhost:24010 (APP_HOST:WEB_PORT)
 #
 # Completely separate from the stable stack (docker-compose.stable.yml), which holds your real data:
 #   • its own project name, containers, network and database volume (so migrations here can never touch real data)

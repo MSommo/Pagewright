@@ -1,7 +1,7 @@
 [project]
-name = "resumaker-api"
+name = "vitawright-api"
 version = "0.1.0"
-description = "ResuMaker backend: FastAPI + LangGraph agent + MCP server, on Postgres and Redis"
+description = "VitaWright backend: FastAPI + LangGraph agent + MCP server, on Postgres and Redis"
 requires-python = ">=3.11"
 dependencies = [
     "alembic>=1.20.1",

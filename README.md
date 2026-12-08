@@ -1,4 +1,4 @@
-# ResuMaker
+# VitaWright
 
 Build CVs from layouts: pick a layout, fill in your details once, rearrange sections with a drag-and-drop drawer, get AI help, download a PDF.
 
@@ -160,7 +160,7 @@ Lets Claude Desktop / Claude Code list, read, edit, improve and export your CVs.
 
 ```bash
 # Claude Code, against your REAL data (the stable stack must be running: make stable-up)
-claude mcp add resumaker -- docker compose -f "$(pwd)/docker-compose.stable.yml" run --rm -T mcp
+claude mcp add vitawright -- docker compose -f "$(pwd)/docker-compose.stable.yml" run --rm -T mcp
 
 # Against the scratch stack instead (empty database, for experiments): make mcp  /  make mcp-local
 #   HTTP instead of stdio (scratch database):  make mcp-http   →  http://127.0.0.1:24016/mcp
@@ -169,7 +169,7 @@ claude mcp add resumaker -- docker compose -f "$(pwd)/docker-compose.stable.yml"
 Claude Desktop (`claude_desktop_config.json`):
 
 ```json
-{ "mcpServers": { "resumaker": { "command": "docker", "args": ["compose", "-f", "/ABSOLUTE/PATH/TO/ResuMaker/docker-compose.stable.yml", "run", "--rm", "-T", "mcp"] } } }
+{ "mcpServers": { "vitawright": { "command": "docker", "args": ["compose", "-f", "/ABSOLUTE/PATH/TO/ResuMaker/docker-compose.stable.yml", "run", "--rm", "-T", "mcp"] } } }
 ```
 
 Tools: `list_personas`, `create_persona`, `list_resumes`, `get_resume`, `create_resume`, `apply_operations` (with `dry_run`), `list_versions`, `diff_version`, `restore_version`, `improve_text`, `ask_assistant`, `propose_changes` + `decide_proposal` (review before applying), `tailor_to_posting`, `export_pdf`. Resource: `resume://{id}`. Prompt: `review_cv`.

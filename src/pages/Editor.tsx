@@ -266,7 +266,7 @@ export default function EditorPage() {
       setSelectedId(null)
       setNotice('Imported.')
     } catch {
-      setNotice('That file is not a valid ResuMaker export.')
+      setNotice('That file is not a valid VitaWright export.')
     }
     if (fileRef.current) fileRef.current.value = ''
     setTimeout(() => setNotice(''), 4000)

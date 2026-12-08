@@ -1,6 +1,6 @@
-# ResuMaker: every way to build, run, test and poke the project. `make` (or `make help`) lists the targets.
+# VitaWright: every way to build, run, test and poke the project. `make` (or `make help`) lists the targets.
 #
-# Host ports: ResuMaker owns 24000-24099 (see "Ports" in README.md and ../PORTS.md).
+# Host ports: VitaWright owns 24000-24099 (see "Ports" in README.md and ../PORTS.md).
 # Two completely separate stacks:
 #   STABLE   (stable-*)  your real data, pre-built images from a git tag, nothing here can change it. http://localhost:24000
 #   SCRATCH  (the rest)  a throwaway copy with its own database, built from the working tree.       http://localhost:24010

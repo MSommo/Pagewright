@@ -78,7 +78,7 @@ async function request(method: string, path: string, body?: unknown, init: Reque
     })
   } catch (e) {
     if (init.signal?.aborted) throw e // cancelled on purpose (AbortError), not a network problem
-    throw new ApiError('Can’t reach the ResuMaker API. Is it running? (npm run infra && npm run api)', 0)
+    throw new ApiError('Can’t reach the VitaWright API. Is it running? (npm run infra && npm run api)', 0)
   }
   if (!res.ok) {
     const data = await res.json().catch(() => null)
@@ -341,7 +341,7 @@ export async function importCv(personaId: string, file: File, signal?: AbortSign
     res = await fetch(`/api/personas/${personaId}/imports/cv`, { method: 'POST', headers: { 'x-resumaker': '1' }, body, signal })
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw e
-    throw new ApiError('Can’t reach the ResuMaker API.', 0)
+    throw new ApiError('Can’t reach the VitaWright API.', 0)
   }
   if (!res.ok) {
     const data = await res.json().catch(() => null)

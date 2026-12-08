@@ -1,5 +1,5 @@
 {
-  "title": "ResuMaker",
+  "title": "VitaWright",
   "uid": "resumaker",
   "schemaVersion": 39,
   "version": 1,
@@ -13,7 +13,7 @@
   },
   "refresh": "1m",
   "timezone": "utc",
-  "description": "From ResuMaker's /api/metrics. Ids and content are never in these metrics: per-person AI use is on the admin Users page.",
+  "description": "From VitaWright's /api/metrics. Ids and content are never in these metrics: per-person AI use is on the admin Users page.",
   "templating": {
     "list": [
       {

@@ -52,7 +52,7 @@ export default function Accept() {
           }
         }}
       >
-        <span className="brand-mark" aria-hidden>R</span>
+        <span className="brand-mark" aria-hidden>V</span>
         <h1>Complete your account</h1>
         <p className="lede">Your profile was prepared for you. Choose a password (at least 12 characters; a few random words works well) and you’ll be signed in.</p>
         {needsEmail && (

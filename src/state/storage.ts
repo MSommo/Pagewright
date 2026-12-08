@@ -29,7 +29,7 @@ export function parseImport(text: string): Resume {
   const x = JSON.parse(text)
   if (isResume(x)) return x
   if (x && x.basics && 'profile' in x) return migrateV1(x)
-  throw new Error('Not a ResuMaker file')
+  throw new Error('Not a VitaWright file')
 }
 
 const PLACEMENT: Record<string, string> = {

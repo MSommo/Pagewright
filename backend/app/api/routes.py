@@ -107,9 +107,9 @@ async def agent_graph(format: Literal["ascii", "mermaid", "json", "html"] = "asc
             "mermaid": mermaid,
         }
     return HTMLResponse(
-        "<!doctype html><meta charset=utf-8><title>ResuMaker agent graph</title>"
+        "<!doctype html><meta charset=utf-8><title>VitaWright agent graph</title>"
         "<style>body{font-family:system-ui;margin:2rem;color:#1a1a18}pre.mermaid{background:#fff}</style>"
-        "<h1>ResuMaker agent graph</h1>"
+        "<h1>VitaWright agent graph</h1>"
         f'<pre class="mermaid">{html.escape(mermaid)}</pre>'
         '<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";mermaid.initialize({startOnLoad:true});</script>'
     )

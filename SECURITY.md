@@ -1,6 +1,6 @@
 # Security
 
-What protects ResuMaker once it's on the public internet, and the settings it depends on. The account model (sessions,
+What protects VitaWright once it's on the public internet, and the settings it depends on. The account model (sessions,
 roles, invites, CSRF) is described in the README under *Accounts and security*. This file covers the deployment side.
 
 ## Refusing to start with unsafe settings

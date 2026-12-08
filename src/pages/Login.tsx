@@ -28,8 +28,8 @@ export default function Login() {
           }
         }}
       >
-        <span className="brand-mark" aria-hidden>R</span>
-        <h1>Sign in to ResuMaker</h1>
+        <span className="brand-mark" aria-hidden>V</span>
+        <h1>Sign in to VitaWright</h1>
         <p className="lede">Your CVs are private to your account.</p>
         <div className="field">
           <label htmlFor="login">Email</label>
@@ -41,8 +41,8 @@ export default function Login() {
         </div>
         {error && <p className="form-error" role="alert">{error}</p>}
         <button type="submit" className="btn primary large" disabled={busy || !login || !password}>{busy ? 'Signing in…' : 'Sign in'}</button>
-        <p className="auth-note">No account yet, or forgot your password? Ask the person who runs this ResuMaker for a link.</p>
-        <Link to="/" className="auth-back">What is ResuMaker?</Link>
+        <p className="auth-note">No account yet, or forgot your password? Ask the person who runs this VitaWright for a link.</p>
+        <Link to="/" className="auth-back">What is VitaWright?</Link>
       </form>
     </div>
   )

@@ -9,21 +9,21 @@ Today "Tailor to a job" needs the posting's **text pasted** by hand. This phase 
 Goals
 - Paste a link to a job posting, see exactly what was read, edit it if needed, then tailor.
 - Work well for open pages: company career sites and boards that publish their postings openly.
-- Let Claude Code or Claude Desktop users find jobs on Indeed and hand them to ResuMaker, without ResuMaker scraping anything.
+- Let Claude Code or Claude Desktop users find jobs on Indeed and hand them to VitaWright, without VitaWright scraping anything.
 
 Non-goals
 - No scraping of sites whose terms forbid automated access (LinkedIn, and by default Indeed and Glassdoor pages).
 - No logging in to any site on your behalf, no cookies, no bypassing login walls, CAPTCHAs or bot detection.
-- No job search or job alerts inside ResuMaker. Finding jobs is left to Indeed's own MCP server (below).
-- ResuMaker's own server does not become an MCP client of Indeed or LinkedIn (see "Options considered").
+- No job search or job alerts inside VitaWright. Finding jobs is left to Indeed's own MCP server (below).
+- VitaWright's own server does not become an MCP client of Indeed or LinkedIn (see "Options considered").
 
 ## Options considered
 
 | Option | Verdict | Why |
 |---|---|---|
-| **Indeed official MCP server** | Use it **at the client**, not inside ResuMaker | Indeed publishes an official MCP server (beta): hosted, searches jobs by title, keywords, location and employment type, signs you in with OAuth in a browser, and is subject to Indeed's Terms of Service. It is built for MCP clients like Claude. Add it next to the ResuMaker MCP and let the assistant call both. ResuMaker needs no Indeed code. |
-| ResuMaker as an MCP **client** of Indeed | No | The OAuth sign-in is interactive and per person, which suits a desktop client and not a headless home server. It is also not confirmed that Indeed allows third-party apps to use it. Revisit only if Indeed offers app credentials. |
-| **LinkedIn community MCP servers** | Not in ResuMaker | LinkedIn has no official MCP server. The community ones drive a logged-in browser session on your own account, which LinkedIn's terms prohibit (their READMEs say so). The risk lands on your account (restrictions or a ban). If you want one, use it at the client with a spare account and knowingly. |
+| **Indeed official MCP server** | Use it **at the client**, not inside VitaWright | Indeed publishes an official MCP server (beta): hosted, searches jobs by title, keywords, location and employment type, signs you in with OAuth in a browser, and is subject to Indeed's Terms of Service. It is built for MCP clients like Claude. Add it next to the VitaWright MCP and let the assistant call both. VitaWright needs no Indeed code. |
+| VitaWright as an MCP **client** of Indeed | No | The OAuth sign-in is interactive and per person, which suits a desktop client and not a headless home server. It is also not confirmed that Indeed allows third-party apps to use it. Revisit only if Indeed offers app credentials. |
+| **LinkedIn community MCP servers** | Not in VitaWright | LinkedIn has no official MCP server. The community ones drive a logged-in browser session on your own account, which LinkedIn's terms prohibit (their READMEs say so). The risk lands on your account (restrictions or a ban). If you want one, use it at the client with a spare account and knowingly. |
 | **Built-in "paste a link"** | Build it, for open pages only | Covers company career pages and many boards. Needs real SSRF protection because the server sits on your home network. |
 | Paste the text (today) | Stays as the fallback | Always works, including for LinkedIn and Indeed postings. |
 
@@ -46,7 +46,7 @@ One function, `fetch_posting(url) -> FetchedPosting`, built to be hard to misuse
 **Request limits**
 - Total time 15 s (connect 5 s), response capped at 2 MB **after decompression** (a gzip bomb is cut off mid-stream), streamed, not loaded whole.
 - Content types accepted: `text/html`, `application/xhtml+xml`, `text/plain`. Anything else (PDF, images, binaries) is refused with a clear message.
-- No cookies, no stored credentials, no forwarded headers from your browser. A plain identifying user agent (`ResuMakerBot/1.0`) and `Accept-Language`.
+- No cookies, no stored credentials, no forwarded headers from your browser. A plain identifying user agent (`VitaWrightBot/1.0`) and `Accept-Language`.
 - One page per request. No crawling and no following links in the page.
 - **robots.txt:** fetched through the same checks and honoured for our user agent. If a site asks automated tools not to fetch the page, we say so and offer paste.
 - **Hosts we do not touch by default** (configurable list `FETCH_BLOCKLIST`): `linkedin.com`, `indeed.*`, `glassdoor.*`. Their terms forbid automated access and their pages are login- or bot-gated anyway. The user gets: "This site doesn't allow automated reading. Paste the text, or use the Indeed MCP server."
@@ -87,7 +87,7 @@ The tailor endpoint is **unchanged**: it still takes `posting` text. Fetching an
 
 - `fetch_posting(url)`: returns the same result, so a client can read a link and then call `tailor_to_posting`. Marked as not read-only (it makes a network request).
 - A prompt `tailor_to_job(url_or_text, resume_id)` that spells out the flow, so it works with one click in clients that surface prompts.
-- A short "Use with Indeed" section in the README: add the Indeed MCP server beside ResuMaker's, ask "find me backend jobs in London on Indeed, then tailor my CV to the second one", and the client calls Indeed's search, then `tailor_to_posting` with the posting text. No ResuMaker code beyond the prompt.
+- A short "Use with Indeed" section in the README: add the Indeed MCP server beside VitaWright's, ask "find me backend jobs in London on Indeed, then tailor my CV to the second one", and the client calls Indeed's search, then `tailor_to_posting` with the posting text. No VitaWright code beyond the prompt.
 
 ## Trust boundary (unchanged from pasted text)
 
