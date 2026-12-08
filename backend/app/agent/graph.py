@@ -43,7 +43,7 @@ from ..domain.ops import OP_NAMES, Op, apply_ops
 from .llm import LLM
 from .prompts import ANSWER_SYSTEM, CHAT_SYSTEM, CRITIC_SYSTEM, DECOMPOSE_SYSTEM, MEMORY_SYSTEM, REPAIR_NOTE, REVISE_NOTE, ROUTER_SYSTEM
 
-log = logging.getLogger("resumaker.agent")
+log = logging.getLogger("vitawright.agent")
 
 MAX_REPAIRS = 2
 OFF_TOPIC_REPLY = "I can only help with your CV: editing it, tailoring it to a job posting, or giving feedback on it. What would you like to do with it?"

@@ -17,7 +17,7 @@ from typing import Any
 from . import tracing
 from .context import request_id
 
-log = logging.getLogger("resumaker.telemetry")
+log = logging.getLogger("vitawright.telemetry")
 _enabled = False
 
 # Exception types whose message is a fixed sentence we wrote (see agent/llm.py, services/*): safe and useful to keep.

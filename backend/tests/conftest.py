@@ -8,9 +8,9 @@ import zlib
 # tests run on the host (the scratch stack on localhost:24012) and inside the docker network (db:5432). The default
 # deliberately is NOT the stable stack (24002), so a bare `pytest` can never touch its server.
 _HOST = os.environ.get("APP_HOST", "localhost")
-_DEV_DB = os.environ.get("DATABASE_URL", f"postgresql+asyncpg://resumaker:resumaker@{_HOST}:{os.environ.get('SCRATCH_PG_PORT', '24012')}/resumaker")
+_DEV_DB = os.environ.get("DATABASE_URL", f"postgresql+asyncpg://vitawright:vitawright@{_HOST}:{os.environ.get('SCRATCH_PG_PORT', '24012')}/vitawright")
 _DEV_REDIS = os.environ.get("REDIS_URL", f"redis://{_HOST}:{os.environ.get('SCRATCH_REDIS_PORT', '24013')}/0")
-TEST_DB_URL = re.sub(r"/[^/]+$", "/resumaker_test", _DEV_DB)
+TEST_DB_URL = re.sub(r"/[^/]+$", "/vitawright_test", _DEV_DB)
 PLAIN_TEST_DB_URL = TEST_DB_URL.replace("+asyncpg", "")
 ADMIN_DB_URL = re.sub(r"/[^/]+$", "/postgres", _DEV_DB).replace("+asyncpg", "")
 os.environ["DATABASE_URL"] = TEST_DB_URL
@@ -33,7 +33,7 @@ from app.config import get_settings
 from app.infra import Infra
 from app.main import create_app
 
-# One test run at a time per Postgres server. Every run wipes resumaker_test (and the fixed migration-test database) and
+# One test run at a time per Postgres server. Every run wipes vitawright_test (and the fixed migration-test database) and
 # flushes Redis db 15, so two runs at once (two worktrees, a pre-push hook next to `make test-local`) would destroy each
 # other's data mid-test. A session-level advisory lock, held on its own connection until the run ends, makes the second
 # run wait; Postgres releases it by itself if a run crashes.
@@ -56,7 +56,7 @@ def pytest_sessionfinish(session, exitstatus):
         _run_lock_conn.close()  # releases the lock
 
 
-HEADERS = {"x-resumaker": "1"}
+HEADERS = {"x-vitawright": "1"}
 PASSWORD = "correct horse battery staple"
 
 
@@ -174,8 +174,8 @@ class FakePdf:
 async def _ensure_test_db():
     conn = await asyncpg.connect(ADMIN_DB_URL)
     try:
-        if not await conn.fetchval("select 1 from pg_database where datname='resumaker_test'"):
-            await conn.execute("create database resumaker_test")
+        if not await conn.fetchval("select 1 from pg_database where datname='vitawright_test'"):
+            await conn.execute("create database vitawright_test")
     finally:
         await conn.close()
     # Start every run from an empty schema, so the Alembic migrations are exercised from scratch.

@@ -19,7 +19,7 @@ const Ctx = createContext<Auth | null>(null)
 function forgetLocal() {
   try {
     localStorage.removeItem(LAST_KEY)
-    localStorage.removeItem('resumaker:lastPersona') // older versions stored a name here
+    localStorage.removeItem('vitawright:lastPersona') // older versions stored a name here
   } catch { /* ignore */ }
 }
 

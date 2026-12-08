@@ -21,7 +21,7 @@ interface Msg {
   note?: boolean
 }
 
-const AUTO_KEY = 'resumaker.approveAll'
+const AUTO_KEY = 'vitawright.approveAll'
 const readAuto = () => {
   try {
     return sessionStorage.getItem(AUTO_KEY) === '1' // sessionStorage: it ends with the tab, which is what "this session" means

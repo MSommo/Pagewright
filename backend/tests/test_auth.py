@@ -193,7 +193,7 @@ async def test_changing_the_password_needs_the_old_one_and_ends_other_sessions(c
 async def test_unsafe_requests_need_the_app_header_and_our_origin(anon, infra):
     u = await make_user(infra)
     body = {"login": u.login, "password": PASSWORD}
-    assert (await anon.post("/api/auth/login", json=body, headers={"x-resumaker": "0"})).status_code == 403
+    assert (await anon.post("/api/auth/login", json=body, headers={"x-vitawright": "0"})).status_code == 403
     assert (await anon.post("/api/auth/login", json=body, headers={"origin": "https://evil.example"})).status_code == 403
     assert (await anon.post("/api/auth/login", json=body, headers={"origin": "http://test"})).status_code == 200  # same host as the request
 

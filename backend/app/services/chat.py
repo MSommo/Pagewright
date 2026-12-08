@@ -25,7 +25,7 @@ from . import memory
 from . import resumes as repo
 from . import versions
 
-log = logging.getLogger("resumaker.chat")
+log = logging.getLogger("vitawright.chat")
 
 
 class ProposalGone(Exception):

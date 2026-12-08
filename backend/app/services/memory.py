@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..agent.llm import LLM, LLMError
 from ..db import MemoryRow, UserRow
 
-log = logging.getLogger("resumaker.memory")
+log = logging.getLogger("vitawright.memory")
 
 KINDS = ("preference", "fact")
 MAX_PER_PERSONA = 100

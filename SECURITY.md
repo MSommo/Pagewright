@@ -70,13 +70,13 @@ The Railway Postgres user is a superuser. To run the app with only what it needs
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS vector;            -- needs a superuser, once
-CREATE ROLE resumaker LOGIN PASSWORD '…long random…';
-GRANT CONNECT ON DATABASE railway TO resumaker;
-GRANT USAGE, CREATE ON SCHEMA public TO resumaker; -- migrations create and alter tables
--- (if tables already exist, owned by postgres:)  REASSIGN OWNED BY postgres TO resumaker;  -- run in this database only
+CREATE ROLE vitawright LOGIN PASSWORD '…long random…';
+GRANT CONNECT ON DATABASE railway TO vitawright;
+GRANT USAGE, CREATE ON SCHEMA public TO vitawright; -- migrations create and alter tables
+-- (if tables already exist, owned by postgres:)  REASSIGN OWNED BY postgres TO vitawright;  -- run in this database only
 ```
 
-Then point the API's `DATABASE_URL` at `resumaker`. Redis on Railway has a password by default; production refuses to
+Then point the API's `DATABASE_URL` at `vitawright`. Redis on Railway has a password by default; production refuses to
 start without one.
 
 ## Errors and logs

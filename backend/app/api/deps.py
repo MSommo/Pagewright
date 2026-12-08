@@ -43,7 +43,7 @@ async def require_app_header(request: Request) -> None:
     preflight, which only our own origins pass) and, when the browser says where they come from, that must be us.
     The session cookie is also SameSite=Strict."""
     if request.method in UNSAFE:
-        if request.headers.get("x-resumaker") != "1":
+        if request.headers.get("x-vitawright") != "1":
             raise HTTPException(403, "Forbidden.")
         origin = request.headers.get("origin")
         if origin and origin.rstrip("/") not in _allowed_origins(request.app.state.infra.settings, request):

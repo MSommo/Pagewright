@@ -10,7 +10,7 @@ or other personal data: ids, counts, durations and outcomes only.
 | Structured logs | one JSON object per line in production | always on (`LOG_FORMAT=auto`: JSON with `APP_ENV=production`) |
 | Error reports + traces | Sentry: API exceptions, browser errors (sent through the API), one span per agent graph node | `SENTRY_DSN` |
 | Metrics | Prometheus text at `GET /api/metrics` | `METRICS_TOKEN` (404 without one) |
-| Dashboard and alerts | `ops/grafana/resumaker.json`, `ops/prometheus/alerts.yml` | import them |
+| Dashboard and alerts | `ops/grafana/vitawright.json`, `ops/prometheus/alerts.yml` | import them |
 | AI use per person | admin Users page: *AI use* column and row detail | always on (`ai_usage` table, 90 days) |
 
 ## Request ids
@@ -56,21 +56,21 @@ per-user label: per-person use is on the admin Users page.
 
 | Metric | Labels | What |
 |---|---|---|
-| `resumaker_http_requests_total` | method, route, status | requests handled |
-| `resumaker_http_request_duration_seconds` | method, route | time to the end of the response (streams: the whole stream) |
-| `resumaker_up` | component (db, cache, ai, pdf) | 1 if it answers, checked at scrape time |
-| `resumaker_rejected_total` | reason (rate_limit, daily_limit, not_entitled, login) | refused requests |
-| `resumaker_pdf_render_seconds`, `resumaker_pdf_render_failures_total` | | headless Chrome renders (cache misses) |
-| `resumaker_client_errors_total` | | browser errors reported |
-| `resumaker_ai_calls_total` | model, node, kind, outcome | model calls, per agent graph node (or the feature, outside the graph) |
-| `resumaker_ai_call_duration_seconds` | model, node | latency of one model call |
-| `resumaker_ai_tokens_total` | model, direction | tokens as Gemini reports them (thinking counts as output) |
-| `resumaker_ai_cost_usd_total` | model | estimated spend, from `AI_PRICES` |
-| `resumaker_ai_requests_total` | feature, source, status, intent | one per user action; intent is the router's (incl. `off_topic`) |
-| `resumaker_ai_request_duration_seconds` | feature | one whole AI request |
-| `resumaker_ai_repair_rounds_total`, `resumaker_ai_critic_rounds_total` | | agent loops |
-| `resumaker_ai_guard_rejections_total` | | ops refused by the contact guard |
-| `resumaker_ai_ops_total` | result (applied, rejected) | what the agent changed |
+| `vitawright_http_requests_total` | method, route, status | requests handled |
+| `vitawright_http_request_duration_seconds` | method, route | time to the end of the response (streams: the whole stream) |
+| `vitawright_up` | component (db, cache, ai, pdf) | 1 if it answers, checked at scrape time |
+| `vitawright_rejected_total` | reason (rate_limit, daily_limit, not_entitled, login) | refused requests |
+| `vitawright_pdf_render_seconds`, `vitawright_pdf_render_failures_total` | | headless Chrome renders (cache misses) |
+| `vitawright_client_errors_total` | | browser errors reported |
+| `vitawright_ai_calls_total` | model, node, kind, outcome | model calls, per agent graph node (or the feature, outside the graph) |
+| `vitawright_ai_call_duration_seconds` | model, node | latency of one model call |
+| `vitawright_ai_tokens_total` | model, direction | tokens as Gemini reports them (thinking counts as output) |
+| `vitawright_ai_cost_usd_total` | model | estimated spend, from `AI_PRICES` |
+| `vitawright_ai_requests_total` | feature, source, status, intent | one per user action; intent is the router's (incl. `off_topic`) |
+| `vitawright_ai_request_duration_seconds` | feature | one whole AI request |
+| `vitawright_ai_repair_rounds_total`, `vitawright_ai_critic_rounds_total` | | agent loops |
+| `vitawright_ai_guard_rejections_total` | | ops refused by the contact guard |
+| `vitawright_ai_ops_total` | result (applied, rejected) | what the agent changed |
 
 ### On Railway
 
@@ -86,7 +86,7 @@ Use a long random `METRICS_TOKEN`: the metrics have no personal data, but they d
 
 ### Dashboard and alerts
 
-- `ops/grafana/resumaker.json`: import it in Grafana and pick the Prometheus data source. It has: requests/s, 5xx rate,
+- `ops/grafana/vitawright.json`: import it in Grafana and pick the Prometheus data source. It has: requests/s, 5xx rate,
   AI spend in the last 24 h, LLM failure rate, requests by status, latency (p50/p95) and the slowest routes, refusals
   by reason, AI calls by node, model latency, tokens and spend by model, router intents, AI outcomes by feature,
   repair/critic/guard rounds, ops applied vs rejected, dependencies, and PDF render times.

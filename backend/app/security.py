@@ -17,7 +17,7 @@ _hasher = PasswordHasher()
 MAX_PASSWORD = 128  # bounds the work an attacker can make us do per request
 _COMMON = {
     "password", "password1", "123456789012", "qwertyuiopas", "letmein12345", "iloveyou1234", "administrator", "welcome12345",
-    "changeme1234", "passw0rd1234", "resumaker1234", "abcdefghijkl",
+    "changeme1234", "passw0rd1234", "vitawright1234", "resumaker1234", "abcdefghijkl",
 }
 
 

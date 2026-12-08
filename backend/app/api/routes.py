@@ -35,7 +35,7 @@ from . import schemas as sc
 from .deps import Principal, current, get_infra, get_session, owned_resume, own_persona, parse_id, rate_limit, require_ai
 
 # Every route here needs a signed-in user. The few public ones (status, sign-in) live in `public`.
-log = logging.getLogger("resumaker.api")
+log = logging.getLogger("vitawright.api")
 CLIENT_ERRORS_PER_MIN = 10
 router = APIRouter(dependencies=[Depends(current)])
 public = APIRouter()
@@ -341,7 +341,7 @@ async def chat_stream(*, rid: uuid.UUID = Depends(owned_resume), body: sc.ChatSt
         except LLMError as e:
             yield _sse({"type": "error", "status": e.status, "message": str(e)})
         except Exception:  # noqa: BLE001  never leave a stream hanging without telling the client
-            logging.getLogger("resumaker.api").exception("chat stream failed")
+            logging.getLogger("vitawright.api").exception("chat stream failed")
             yield _sse({"type": "error", "status": 500, "message": "Something went wrong while the assistant was working."})
 
     return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
@@ -363,7 +363,7 @@ async def tailor_stream(*, rid: uuid.UUID = Depends(owned_resume), body: sc.Tail
         except LLMError as e:
             yield _sse({"type": "error", "status": e.status, "message": str(e)})
         except Exception:  # noqa: BLE001
-            logging.getLogger("resumaker.api").exception("tailor stream failed")
+            logging.getLogger("vitawright.api").exception("tailor stream failed")
             yield _sse({"type": "error", "status": 500, "message": "Something went wrong while tailoring the CV."})
 
     return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

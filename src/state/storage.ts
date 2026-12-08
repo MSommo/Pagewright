@@ -3,8 +3,8 @@ import { parseLooseDay, parseLooseMonth } from '../model/dates'
 import { TEMPLATES } from '../model/templates'
 import { uid, type Entry, type Resume, type Section } from '../model/types'
 
-const KEY = 'resumaker:resume:v2'
-const KEY_V1 = 'resumaker:resume:v1'
+const KEY = 'vitawright:resume:v2'
+const KEY_V1 = 'vitawright:resume:v1'
 
 const isResume = (x: any): x is Resume => x && Array.isArray(x.sections) && x.basics && typeof x.layoutId === 'string'
 

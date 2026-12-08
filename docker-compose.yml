@@ -6,14 +6,14 @@
 #   • images are built from the working tree and run as-is: NO bind mounts and NO hot reload
 #     (opt in with `make stack HOT=1`, which layers docker-compose.hot.yml on top)
 # Throw it away completely with `make scratch-reset`.
-name: resumaker-scratch
+name: vitawright-scratch
 
 x-api-env: &api-env
   env_file:
     - path: .env            # GEMINI_API_KEY lives here; optional so a fresh clone still starts (AI is simply off)
       required: false
   environment: &api-environment
-    DATABASE_URL: postgresql+asyncpg://resumaker:resumaker@db:5432/resumaker
+    DATABASE_URL: postgresql+asyncpg://vitawright:vitawright@db:5432/vitawright
     REDIS_URL: redis://redis:6379/0
     PUBLIC_URL: ${PUBLIC_URL:-http://${APP_HOST:-localhost}:${WEB_PORT:-24010}}   # what people open in a browser: used in invite links
     API_HOST: 0.0.0.0             # the image's CMD runs uvicorn on :8100 (PORT), trusting proxy headers only from private addresses (nginx)
@@ -23,15 +23,15 @@ services:
   db:
     image: pgvector/pgvector:pg16  # Postgres 16 with the pgvector extension (memory search). Debian-based, so the data volume is not shared with alpine builds.
     environment:
-      POSTGRES_USER: resumaker
-      POSTGRES_PASSWORD: resumaker   # local development only
-      POSTGRES_DB: resumaker
+      POSTGRES_USER: vitawright
+      POSTGRES_PASSWORD: vitawright   # local development only
+      POSTGRES_DB: vitawright
     ports:
       - "127.0.0.1:${SCRATCH_PG_PORT:-24012}:5432"        # for host tools; containers use db:5432
     volumes:
       - scratch-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U resumaker -d resumaker"]
+      test: ["CMD-SHELL", "pg_isready -U vitawright -d vitawright"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -84,7 +84,7 @@ services:
     command: ["python", "-m", "app.mcp_server"]
     environment:
       <<: *api-environment                    # (a service's own `environment` replaces the merged one, so merge it back in)
-      RESUMAKER_TOKEN: ${RESUMAKER_TOKEN:-}   # who the server acts as: `make mcp-token LOGIN=you@example.com`
+      VITAWRIGHT_TOKEN: ${VITAWRIGHT_TOKEN:-}   # who the server acts as: `make mcp-token LOGIN=you@example.com`
     stdin_open: true
     depends_on:
       db: { condition: service_healthy }

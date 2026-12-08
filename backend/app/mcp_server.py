@@ -6,7 +6,7 @@
 It talks to the same Postgres, Redis and operations engine as the web app, so edits show up in the editor.
 Deleting CVs is intentionally not exposed.
 
-Authentication: the server acts as ONE user, identified by the access token in RESUMAKER_TOKEN (create it with
+Authentication: the server acts as ONE user, identified by the access token in VITAWRIGHT_TOKEN (create it with
 `make mcp-token LOGIN=you@example.com`). Without a valid token it refuses to start. Every tool is scoped to that user's own CVs,
 exactly like the web app: another person's CV looks like it doesn't exist.
 """
@@ -42,22 +42,22 @@ from .services.tailor import stream_tailor
 from .services.improve import improve_text
 
 _infra: Infra | None = None
-_user_id: uuid.UUID | None = None  # who this server acts as; fixed at startup from RESUMAKER_TOKEN
+_user_id: uuid.UUID | None = None  # who this server acts as; fixed at startup from VITAWRIGHT_TOKEN
 PDF_DIR = Path(__file__).resolve().parents[1] / ".data" / "pdfs"
 
 
 @asynccontextmanager
 async def lifespan(_: MCPServer):
     global _infra, _user_id
-    token = os.environ.get("RESUMAKER_TOKEN", "").strip()
+    token = os.environ.get("VITAWRIGHT_TOKEN", "").strip()
     if not token:
-        sys.exit("RESUMAKER_TOKEN is not set. Create one with `make mcp-token LOGIN=<your sign-in email>` and put it in the MCP client's env.")
+        sys.exit("VITAWRIGHT_TOKEN is not set. Create one with `make mcp-token LOGIN=<your sign-in email>` and put it in the MCP client's env.")
     _infra = await Infra().start()
     async with _infra.session() as s:
         user = await auth.resolve_api_token(s, token)
     if user is None:
         await _infra.stop()
-        sys.exit("RESUMAKER_TOKEN is invalid, expired, or its user is disabled.")
+        sys.exit("VITAWRIGHT_TOKEN is invalid, expired, or its user is disabled.")
     _user_id = user.id
     try:
         yield

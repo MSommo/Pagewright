@@ -29,7 +29,7 @@ interface Api {
 const Ctx = createContext<Api | null>(null)
 const SAVE_DELAY = 700
 
-export const LAST_KEY = 'resumaker:lastId'
+export const LAST_KEY = 'vitawright:lastId'
 
 
 /** The CV minus the persona's details: what the CV endpoint actually stores. */
