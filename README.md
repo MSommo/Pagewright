@@ -36,7 +36,7 @@ You need Docker and a Gemini key. There are **two completely separate stacks**, 
 | Code in containers | Baked into the image: no bind mounts, no hot reload | Baked in too (`HOT=1` adds bind mounts and hot reload) |
 | Web (nginx) | **24000** | **24010** |
 | API / Postgres / Redis | 24001 / 24002 / 24003 (`STABLE_API_PORT`, `STABLE_PG_PORT`, `STABLE_REDIS_PORT`) | 24011 / 24012 / 24013 (`API_PORT`, `SCRATCH_PG_PORT`, `SCRATCH_REDIS_PORT`) |
-| Data | volume `resumaker_resumaker-pgdata-v2` (keeps its original name) | volume `vitawright-scratch_scratch-pgdata` (empty, disposable) |
+| Data | volume `vitawright_vitawright-pgdata` | volume `vitawright-scratch_scratch-pgdata` (empty, disposable) |
 
 ```bash
 cp .env.example .env                 # add GEMINI_API_KEY

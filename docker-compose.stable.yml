@@ -14,7 +14,7 @@ x-api: &api
     - path: .env            # GEMINI_API_KEY; optional (AI is simply off without it)
       required: false
   environment: &api-environment
-    DATABASE_URL: postgresql+asyncpg://resumaker:resumaker@db:5432/resumaker   # original names: they live inside the data volume
+    DATABASE_URL: postgresql+asyncpg://vitawright:vitawright@db:5432/vitawright
     REDIS_URL: redis://redis:6379/0
     PUBLIC_URL: ${PUBLIC_URL:-http://${APP_HOST:-localhost}:${STABLE_WEB_PORT:-24000}}   # what people open in a browser: used in invite links
     API_HOST: 0.0.0.0             # the image's CMD runs uvicorn on :8100 (PORT), trusting proxy headers only from private addresses (nginx)
@@ -26,15 +26,15 @@ services:
     container_name: vitawright-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: resumaker
-      POSTGRES_PASSWORD: resumaker   # local use only
-      POSTGRES_DB: resumaker
+      POSTGRES_USER: vitawright
+      POSTGRES_PASSWORD: vitawright   # local use only
+      POSTGRES_DB: vitawright
     ports:
       - "127.0.0.1:${STABLE_PG_PORT:-24002}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - vitawright-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U resumaker -d resumaker"]
+      test: ["CMD-SHELL", "pg_isready -U vitawright -d vitawright"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -99,5 +99,4 @@ services:
       redis: { condition: service_healthy }
 
 volumes:
-  pgdata:
-    name: resumaker_resumaker-pgdata-v2   # the live data, under its original name. Do not rename: a new name means an empty database.
+  vitawright-pgdata:

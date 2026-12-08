@@ -125,7 +125,7 @@ class Settings(BaseSettings):
         if not self.frontend_url:
             out.append("FRONTEND_URL is not set (the address the API reaches the web app at, to render PDFs).")
         db = urlsplit(self.database_url)
-        if not db.password or db.password in ("vitawright", "resumaker"):
+        if not db.password or db.password == "vitawright":
             out.append("DATABASE_URL has no password, or the local development one.")
         if not urlsplit(self.redis_url).password:
             out.append("REDIS_URL has no password: anyone who can reach Redis can read cached CVs and reset rate limits.")

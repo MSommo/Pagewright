@@ -77,26 +77,12 @@ stable-release: ## REBUILD the stable app from the latest commit (moves the `sta
 
 stable-up: ## Start / update the stable stack (http://APP_HOST:STABLE_WEB_PORT)
 	@$(MAKE) --no-print-directory check-ports WEB_PORT=$(STABLE_WEB_PORT) MAKECMDGOALS=stable-up
-	@$(MAKE) --no-print-directory stable-retire-old
 	$(STABLE) up -d --wait --remove-orphans
 	@echo; echo "  Stable app  $(STABLE_URL)   (build: $(STABLE_TAG))"
 	@if [ "$(STABLE_BIND)" = "0.0.0.0" ]; then \
 		echo "  On the LAN  http://$(LAN_IP):$(STABLE_WEB_PORT)$(if $(LAN_NAME),   or   http://$(LAN_NAME).local:$(STABLE_WEB_PORT))"; \
 		echo "  ⚠ Exposed over plain HTTP: passwords and sessions cross the network unencrypted. Only on a network you trust."; \
 	fi; echo
-
-# One-time move from the old project name. Two Postgres servers must never share the data volume, so the old containers
-# are backed up and removed (never the volumes) before the new ones start.
-.PHONY: stable-retire-old
-stable-retire-old:
-	@test -n "$$(docker ps -aq --filter label=com.docker.compose.project=resumaker)" || exit 0; \
-	for i in vitawright-api:$(STABLE_TAG) vitawright-web:$(STABLE_TAG); do \
-		docker image inspect $$i >/dev/null 2>&1 || { echo "Missing image $$i: run make stable-build STABLE_TAG=$(STABLE_TAG) first."; exit 1; }; \
-	done; \
-	docker start resumaker-postgres >/dev/null && until docker exec resumaker-postgres pg_isready -q -U resumaker; do sleep 1; done && \
-	mkdir -p backups && f=backups/resumaker-before-rename-$$(date +%Y%m%d-%H%M%S).sql && \
-	docker exec resumaker-postgres pg_dump -U resumaker resumaker > $$f && echo "Backed up to $$f" && \
-	docker compose -p resumaker -f docker-compose.stable.yml down
 
 stable-expose: ## Make the stable app reachable from the local network (web port only; persists in stable.env)
 	@echo "STABLE_BIND=0.0.0.0" > stable.env
@@ -123,7 +109,7 @@ stable-status: ## Stable stack health: AI / PDF / database / cache
 
 stable-backup: ## Dump the stable stack's database to backups/ (git-ignored: personal data)
 	@mkdir -p backups
-	@f=backups/vitawright-$$(date +%Y%m%d-%H%M%S).sql; $(STABLE) exec -T db pg_dump -U resumaker resumaker > $$f && echo "Wrote $$f"
+	@f=backups/vitawright-$$(date +%Y%m%d-%H%M%S).sql; $(STABLE) exec -T db pg_dump -U vitawright vitawright > $$f && echo "Wrote $$f"
 
 stable-mcp: ## MCP over stdio against the stable stack
 	$(STABLE) run --rm -T mcp
