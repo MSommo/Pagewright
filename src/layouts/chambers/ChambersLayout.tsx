@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { entryDates } from '../../model/dates'
 import { fullName, locationLine } from '../../model/format'
-import { zoneSections } from '../../model/sections'
+import { bodySections } from '../../model/sections'
 import { LEVEL_LABEL, type Basics, type Entry, type Resume, type Section } from '../../model/types'
 import type { Unit } from '../Paginated'
 import { Paginated } from '../Paginated'
@@ -71,8 +71,8 @@ function sectionNodes(sec: Section, b: Basics): ReactNode[] {
 
 export function ChambersLayout({ resume: r }: { resume: Resume }) {
   const b = r.basics
-  // One column, main first: all sections in this order; numerals count only the sections that render.
-  const secs = [...zoneSections(r, 'main'), ...zoneSections(r, 'side')]
+  // One column, in the order set in the editor. Numerals count only the sections that render.
+  const secs = bodySections(r)
   let n = 0
   const units: Unit[] = secs.flatMap((sec) => {
     const nodes = sectionNodes(sec, b)

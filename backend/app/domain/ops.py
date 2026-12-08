@@ -14,7 +14,7 @@ import pycountry
 from pydantic import BaseModel, Field
 
 from .. import usage
-from .catalog import LAYOUTS, accepts, get_layout, get_template, new_id
+from .catalog import LAYOUTS, accepts, body_sections, get_layout, get_template, in_body, new_id, one_column
 from .models import (
     Entry,
     EntriesSection,
@@ -91,13 +91,35 @@ def place_at(sections: list[Section], sec: Section, zone: str, position: int | N
     return [*without[:idx], sec, *without[idx:]]
 
 
+def column_for(kind: str, prefer: str | None = None) -> str:
+    """The stored zone for a section entering a one-column body: where a two-column layout would want it."""
+    if prefer in ("side", "main"):
+        return prefer
+    return "main" if kind in ("entries", "text") else "side"
+
+
+def place_in_body(r: Resume, sec: Section, position: int | None = None, prefer: str | None = None) -> None:
+    """Put `sec` at `position` (0-based) in the one-column body, or at its end. A side/main `prefer` is stored."""
+    order = [s.id for s in body_sections(r) if s.id != sec.id]
+    order.insert(len(order) if position is None else max(0, position), sec.id)
+    zone = prefer if in_body(prefer) else sec.zone if in_body(sec.zone) else column_for(sec.kind)
+    moved = sec.model_copy(update={"zone": zone})
+    if any(s.id == sec.id for s in r.sections):
+        r.sections = [moved if s.id == sec.id else s for s in r.sections]
+    else:
+        r.sections = [*r.sections, moved]
+    r.order = order
+
+
 def with_layout(r: Resume, layout_id: str) -> None:
     """Switch layout in place; sections the new layout cannot host move to a zone that accepts them."""
     layout = get_layout(layout_id)
     r.layoutId = layout.id
     for s in r.sections:
-        if s.zone is not None and not zone_accepts(layout.id, s.zone, s.kind, s.icon):
-            s.zone = pick_zone(layout.id, s.kind, icon=s.icon)
+        if s.zone is None or (one_column(layout.id) and in_body(s.zone)) or zone_accepts(layout.id, s.zone, s.kind, s.icon):
+            continue
+        zone = pick_zone(layout.id, s.kind, icon=s.icon)
+        s.zone = column_for(s.kind) if zone == "body" else zone
 
 
 # ---------------------------------------------------------------- patch sanitising
@@ -244,6 +266,7 @@ def apply_ops(resume: Resume, ops: list[Op], allowed_text: str | None = None) ->
         t = get_template(op.template or "")
         if not t:
             raise OpError(f"unknown template “{op.template}”")
+        body = one_column(r.layoutId) and (op.zone != "header")
         zone = op.zone if op.zone and zone_accepts(r.layoutId, op.zone, t.kind, t.icon) else pick_zone(r.layoutId, t.kind, t.zone, t.icon)
         if not zone:
             raise OpError("no column can hold it")
@@ -257,7 +280,10 @@ def apply_ops(resume: Resume, ops: list[Op], allowed_text: str | None = None) ->
             made.title = v
         if isinstance(made, TextSection) and (v := _s(op.patch.get("text"))) is not None:
             made.text = v
-        r.sections = place_at(r.sections, made, zone, op.position)
+        if body or zone == "body":
+            place_in_body(r, made, op.position, op.zone if in_body(op.zone) else column_for(t.kind, t.zone))
+        else:
+            r.sections = place_at(r.sections, made, zone, op.position)
         return f"Added section “{made.title}”"
 
     def remove_section(op: Op) -> str:
@@ -267,10 +293,16 @@ def apply_ops(resume: Resume, ops: list[Op], allowed_text: str | None = None) ->
 
     def move_section(op: Op) -> str:
         s = need(op.sectionId)
-        if not op.zone or not zone_accepts(r.layoutId, op.zone, s.kind, s.icon):
+        # In a one-column layout "side"/"main" mean the body too (they also set the column used by two-column layouts).
+        body = one_column(r.layoutId) and (op.zone == "body" or in_body(op.zone))
+        if not op.zone or not (body or zone_accepts(r.layoutId, op.zone, s.kind, s.icon)):
             raise OpError("that column cannot hold it")
-        r.sections = place_at(r.sections, s, op.zone, op.position)
-        label = next((z.label for z in get_layout(r.layoutId).zones if z.id == op.zone), op.zone)
+        if body:
+            place_in_body(r, s, op.position, op.zone)
+        else:
+            r.sections = place_at(r.sections, s, op.zone, op.position)
+        zone = "body" if body else op.zone
+        label = next((z.label for z in get_layout(r.layoutId).zones if z.id == zone), zone)
         return f"Moved “{s.title}” to {label}"
 
     def add_item(op: Op) -> str:

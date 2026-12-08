@@ -43,6 +43,8 @@ class Layout:
 
 _SIDE = Zone("side", "Sidebar", frozenset({"details", "text", "levels", "links"}))
 _MAIN = Zone("main", "Main column", frozenset({"text", "entries"}))
+# The single column of a one-column layout. Not a stored zone: sections keep "side"/"main" and the order is `Resume.order`.
+_BODY = Zone("body", "Body", frozenset({"details", "text", "entries", "levels", "links"}))
 # The header only takes a few pre-determined components. An accept entry is a section kind ("details") or `kind:icon` ("text:user"
 # = the Profile text block, recognised by its person icon). Keep it LAST in a layout's zones: nothing is auto-placed into it.
 _HEADER = Zone("header", "Header", frozenset({"details", "text:user"}))
@@ -54,26 +56,41 @@ def accepts(zone: Zone, kind: str, icon: str = "none") -> bool:
 LAYOUTS: dict[str, Layout] = {
     "sidebar": Layout("sidebar", "Monolith", (_SIDE, _MAIN, _HEADER)),
     "timeline": Layout("timeline", "Waypoints", (_SIDE, _MAIN, _HEADER)),
-    "document": Layout("document", "JSON Document", (_SIDE, _MAIN, _HEADER)),
-    "terminal": Layout("terminal", "Terminal", (_SIDE, _MAIN, _HEADER)),
+    "document": Layout("document", "JSON Document", (_BODY, _HEADER)),
+    "terminal": Layout("terminal", "Terminal", (_BODY, _HEADER)),
     "ledger": Layout("ledger", "Data Ledger", (_SIDE, _MAIN, _HEADER)),
     "blueprint": Layout("blueprint", "Blueprint", (_SIDE, _MAIN, _HEADER)),
     "roadmap": Layout("roadmap", "Roadmap", (_SIDE, _MAIN, _HEADER)),
     "datasheet": Layout("datasheet", "Datasheet", (_SIDE, _MAIN, _HEADER)),
     "changelog": Layout("changelog", "Changelog", (_SIDE, _MAIN, _HEADER)),
-    "swiss": Layout("swiss", "Swiss Grid", (_SIDE, _MAIN, _HEADER)),
-    "plain": Layout("plain", "Plain", (_SIDE, _MAIN, _HEADER)),
+    "swiss": Layout("swiss", "Swiss Grid", (_BODY, _HEADER)),
+    "plain": Layout("plain", "Plain", (_BODY, _HEADER)),
     "atelier": Layout("atelier", "Atelier", (_SIDE, _MAIN, _HEADER)),
     "editorial": Layout("editorial", "Editorial", (_SIDE, _MAIN, _HEADER)),
     "billboard": Layout("billboard", "Billboard", (_SIDE, _MAIN, _HEADER)),
     "clinic": Layout("clinic", "Clinic", (_SIDE, _MAIN, _HEADER)),
     "campus": Layout("campus", "Campus", (_SIDE, _MAIN, _HEADER)),
     "concierge": Layout("concierge", "Concierge", (_SIDE, _MAIN, _HEADER)),
-    "chambers": Layout("chambers", "Chambers", (_SIDE, _MAIN, _HEADER)),
+    "chambers": Layout("chambers", "Chambers", (_BODY, _HEADER)),
     "exhibit": Layout("exhibit", "Exhibit", (_SIDE, _MAIN, _HEADER)),
     "riso": Layout("riso", "Risograph", (_SIDE, _MAIN, _HEADER)),
 }
 DEFAULT_LAYOUT = "sidebar"
+
+
+def in_body(zone: str | None) -> bool:
+    return zone in ("main", "side")
+
+
+def one_column(layout_id: str) -> bool:
+    return any(z.id == "body" for z in get_layout(layout_id).zones)
+
+
+def body_sections(r: Resume) -> list[Section]:
+    """The sections of a one-column layout, top to bottom. Mirrors bodySections in src/model/sections.ts."""
+    rank = {sid: i for i, sid in enumerate(r.order)}
+    both = [s for zone in ("main", "side") for s in r.sections if s.zone == zone]
+    return sorted(both, key=lambda s: rank.get(s.id, len(rank)))
 
 
 def get_layout(layout_id: str) -> Layout:

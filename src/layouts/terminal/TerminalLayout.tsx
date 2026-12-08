@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { fullName } from '../../model/format'
-import { zoneSections } from '../../model/sections'
+import { bodySections } from '../../model/sections'
 import type { Basics, Entry, Resume, Section } from '../../model/types'
 import { Paginated, type Unit } from '../Paginated'
 import { detailRows, entryPieces, withHeading } from '../kit'
@@ -98,7 +98,7 @@ export function TerminalLayout({ resume: r }: { resume: Resume }) {
   const name = fullName(b)
   const handle = name.toLowerCase().replace(/\s+/g, '') || 'user'
 
-  const units = [...zoneSections(r, 'side'), ...zoneSections(r, 'main')].flatMap((s) => sectionUnits(s, b))
+  const units = bodySections(r).flatMap((s) => sectionUnits(s, b))
   if (units.length) {
     units[units.length - 1] = { ...units[units.length - 1], end: 'section' }
     units.push({

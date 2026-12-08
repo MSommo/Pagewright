@@ -21,5 +21,8 @@ def test_layouts_and_zones_match_frontend():
     assert sorted(ids) == sorted(LAYOUTS)
     for zone_id, accepts in re.findall(r"const \w+: Zone = \{ id: '(\w+)'.*?accepts: \[([^\]]*)\]", ts):
         want = {a.strip(" '") for a in accepts.split(",")}
-        for layout in LAYOUTS.values():
-            assert want == set(next(z for z in layout.zones if z.id == zone_id).accepts)
+        found = [z for layout in LAYOUTS.values() for z in layout.zones if z.id == zone_id]
+        assert found and all(want == set(z.accepts) for z in found)
+    # Which zones each layout has.
+    for lid, names in re.findall(r"^\s+id: '([a-z]+)',\n\s+name:.*?zones: \[([A-Z, ]+)\]", ts, flags=re.M | re.S):
+        assert [n.lower() for n in names.split(", ")] == [z.id for z in LAYOUTS[lid].zones], lid
