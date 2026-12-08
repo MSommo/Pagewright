@@ -16,7 +16,6 @@ x-api: &api
     FRONTEND_URL: http://web:5173      # headless Chrome in the api container loads the app from here to render PDFs
   volumes:
     - ./backend:/app
-    - /app/.venv                       # hide the host's (macOS) virtualenv
     - ./src:/src:ro                    # read by the catalog-parity test
 
 services:
