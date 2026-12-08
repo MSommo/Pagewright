@@ -1,6 +1,6 @@
-# ResuMaker: every way to build, run, test and poke the project. `make` (or `make help`) lists the targets.
+# VitaWright: every way to build, run, test and poke the project. `make` (or `make help`) lists the targets.
 #
-# Host ports: ResuMaker owns 24000-24099 (see "Ports" in README.md and ../PORTS.md).
+# Host ports: VitaWright owns 24000-24099 (see "Ports" in README.md and ../PORTS.md).
 # Two completely separate stacks:
 #   STABLE   (stable-*)  your real data, pre-built images from a git tag, nothing here can change it. http://localhost:24000
 #   SCRATCH  (the rest)  a throwaway copy with its own database, built from the working tree.       http://localhost:24010
@@ -33,7 +33,7 @@ export APP_HOST WEB_PORT API_PORT SCRATCH_PG_PORT SCRATCH_REDIS_PORT
 WEB_URL = http://$(APP_HOST):$(WEB_PORT)
 API_URL = http://$(APP_HOST):$(API_PORT)
 # Host-side targets (local-api, test-local, mcp-*) talk to the SCRATCH database/cache, never to the stable stack's.
-SCRATCH_DB    ?= postgresql+asyncpg://resumaker:resumaker@$(APP_HOST):$(SCRATCH_PG_PORT)/resumaker
+SCRATCH_DB    ?= postgresql+asyncpg://vitawright:vitawright@$(APP_HOST):$(SCRATCH_PG_PORT)/vitawright
 SCRATCH_REDIS ?= redis://$(APP_HOST):$(SCRATCH_REDIS_PORT)/0
 SCRATCH_ENV    = DATABASE_URL=$(SCRATCH_DB) REDIS_URL=$(SCRATCH_REDIS)
 
@@ -66,8 +66,8 @@ help: ## Show this help
 .PHONY: stable-release stable-build stable-up stable-expose stable-hide stable-down stable-restart stable-ps stable-logs stable-status stable-backup stable-mcp
 stable-build: ## Build the stable images from git tag STABLE_TAG (committed code only, never the working tree)
 	@git rev-parse --verify --quiet refs/tags/$(STABLE_TAG) >/dev/null || { echo "No git tag '$(STABLE_TAG)'."; exit 1; }
-	git archive $(STABLE_TAG):backend | docker build -t resumaker-api:$(STABLE_TAG) -
-	git archive $(STABLE_TAG) | docker build -f Dockerfile.web.static -t resumaker-web:$(STABLE_TAG) -
+	git archive $(STABLE_TAG):backend | docker build -t vitawright-api:$(STABLE_TAG) -
+	git archive $(STABLE_TAG) | docker build -f Dockerfile.web.static -t vitawright-web:$(STABLE_TAG) -
 
 stable-release: ## REBUILD the stable app from the latest commit (moves the `stable` tag to HEAD, builds, restarts: brief downtime)
 	@test -z "$$(git status --porcelain)" || { echo "Commit or stash your changes first: the stable app is built from a commit."; exit 1; }
@@ -109,7 +109,7 @@ stable-status: ## Stable stack health: AI / PDF / database / cache
 
 stable-backup: ## Dump the stable stack's database to backups/ (git-ignored: personal data)
 	@mkdir -p backups
-	@f=backups/resumaker-$$(date +%Y%m%d-%H%M%S).sql; $(STABLE) exec -T db pg_dump -U resumaker resumaker > $$f && echo "Wrote $$f"
+	@f=backups/vitawright-$$(date +%Y%m%d-%H%M%S).sql; $(STABLE) exec -T db pg_dump -U vitawright vitawright > $$f && echo "Wrote $$f"
 
 stable-mcp: ## MCP over stdio against the stable stack
 	$(STABLE) run --rm -T mcp
@@ -331,7 +331,7 @@ graph-html: ## URL of the agent graph rendered in a browser (sign in first)
 	@echo "$(WEB_URL)/api/agent/graph?format=html   (sign in to the app first)"
 
 psql: ## Postgres shell
-	$(COMPOSE) exec db psql -U resumaker resumaker
+	$(COMPOSE) exec db psql -U vitawright vitawright
 
 redis-cli: ## Redis shell
 	$(COMPOSE) exec redis redis-cli
@@ -354,7 +354,7 @@ migration: ## Create a migration from model changes: make migration m="what chan
 
 db-backup: ## Dump the database to backups/ (git-ignored: it contains personal data)
 	@mkdir -p backups
-	@f=backups/resumaker-$$(date +%Y%m%d-%H%M%S).sql; $(COMPOSE) exec -T db pg_dump -U resumaker resumaker > $$f && echo "Wrote $$f"
+	@f=backups/vitawright-$$(date +%Y%m%d-%H%M%S).sql; $(COMPOSE) exec -T db pg_dump -U vitawright vitawright > $$f && echo "Wrote $$f"
 
 ##@ Setup and cleanup
 

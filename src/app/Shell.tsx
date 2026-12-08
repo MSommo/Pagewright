@@ -18,8 +18,8 @@ function Navbar() {
   return (
     <header className="nav no-print">
       <div className="nav-inner">
-        <Link to="/" className="brand" aria-label="ResuMaker home">
-          <span className="brand-mark" aria-hidden>R</span> <span className="brand-name">ResuMaker</span>
+        <Link to="/" className="brand" aria-label="VitaWright home">
+          <span className="brand-mark" aria-hidden>V</span> <span className="brand-name">VitaWright</span>
         </Link>
         <nav className="nav-links" aria-label="Main">
           <NavLink to="/" end>My CVs</NavLink>
@@ -56,7 +56,7 @@ function Footer() {
   return (
     <footer className="footer no-print">
       <div className="footer-inner">
-        <span>© {new Date().getFullYear()} ResuMaker</span>
+        <span>© {new Date().getFullYear()} VitaWright</span>
         <span className="sig">Crafted by <strong>Mario Maraucci</strong></span>
         <span className="footer-note">Your CVs are private to your account. AI only sees what you send it.</span>
       </div>

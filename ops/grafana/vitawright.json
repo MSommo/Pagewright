@@ -1,11 +1,11 @@
 {
-  "title": "ResuMaker",
-  "uid": "resumaker",
+  "title": "VitaWright",
+  "uid": "vitawright",
   "schemaVersion": 39,
   "version": 1,
   "editable": true,
   "tags": [
-    "resumaker"
+    "vitawright"
   ],
   "time": {
     "from": "now-24h",
@@ -13,7 +13,7 @@
   },
   "refresh": "1m",
   "timezone": "utc",
-  "description": "From ResuMaker's /api/metrics. Ids and content are never in these metrics: per-person AI use is on the admin Users page.",
+  "description": "From VitaWright's /api/metrics. Ids and content are never in these metrics: per-person AI use is on the admin Users page.",
   "templating": {
     "list": [
       {
@@ -47,7 +47,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(resumaker_http_requests_total[5m]))",
+          "expr": "sum(rate(vitawright_http_requests_total[5m]))",
           "legendFormat": ""
         }
       ],
@@ -89,7 +89,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "(sum(rate(resumaker_http_requests_total{status=~\"5..\"}[5m])) or vector(0)) / sum(rate(resumaker_http_requests_total[5m]))",
+          "expr": "(sum(rate(vitawright_http_requests_total{status=~\"5..\"}[5m])) or vector(0)) / sum(rate(vitawright_http_requests_total[5m]))",
           "legendFormat": ""
         }
       ],
@@ -131,7 +131,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(increase(resumaker_ai_cost_usd_total[24h]))",
+          "expr": "sum(increase(vitawright_ai_cost_usd_total[24h]))",
           "legendFormat": ""
         }
       ],
@@ -173,7 +173,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "(sum(rate(resumaker_ai_calls_total{outcome=\"error\"}[15m])) or vector(0)) / sum(rate(resumaker_ai_calls_total[15m]))",
+          "expr": "(sum(rate(vitawright_ai_calls_total{outcome=\"error\"}[15m])) or vector(0)) / sum(rate(vitawright_ai_calls_total[15m]))",
           "legendFormat": ""
         }
       ],
@@ -215,7 +215,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (status) (rate(resumaker_http_requests_total[5m]))",
+          "expr": "sum by (status) (rate(vitawright_http_requests_total[5m]))",
           "legendFormat": "{{status}}"
         }
       ],
@@ -264,7 +264,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(resumaker_http_request_duration_seconds_bucket{route!~\".*/(stream|pdf|chat|decide|improve|imports/cv|memories)$\"}[5m])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(vitawright_http_request_duration_seconds_bucket{route!~\".*/(stream|pdf|chat|decide|improve|imports/cv|memories)$\"}[5m])))",
           "legendFormat": "p50"
         },
         {
@@ -273,7 +273,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(resumaker_http_request_duration_seconds_bucket{route!~\".*/(stream|pdf|chat|decide|improve|imports/cv|memories)$\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(vitawright_http_request_duration_seconds_bucket{route!~\".*/(stream|pdf|chat|decide|improve|imports/cv|memories)$\"}[5m])))",
           "legendFormat": "p95"
         }
       ],
@@ -322,7 +322,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "topk(8, histogram_quantile(0.95, sum by (le, route) (rate(resumaker_http_request_duration_seconds_bucket[15m]))))",
+          "expr": "topk(8, histogram_quantile(0.95, sum by (le, route) (rate(vitawright_http_request_duration_seconds_bucket[15m]))))",
           "legendFormat": "{{route}}"
         }
       ],
@@ -371,7 +371,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (reason) (rate(resumaker_rejected_total[15m])) * 60",
+          "expr": "sum by (reason) (rate(vitawright_rejected_total[15m])) * 60",
           "legendFormat": "{{reason}}"
         }
       ],
@@ -420,7 +420,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (node) (rate(resumaker_ai_calls_total[5m])) * 60",
+          "expr": "sum by (node) (rate(vitawright_ai_calls_total[5m])) * 60",
           "legendFormat": "{{node}}"
         }
       ],
@@ -469,7 +469,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, model) (rate(resumaker_ai_call_duration_seconds_bucket[15m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, model) (rate(vitawright_ai_call_duration_seconds_bucket[15m])))",
           "legendFormat": "{{model}}"
         }
       ],
@@ -518,7 +518,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (model, direction) (rate(resumaker_ai_tokens_total[15m])) * 3600",
+          "expr": "sum by (model, direction) (rate(vitawright_ai_tokens_total[15m])) * 3600",
           "legendFormat": "{{model}} {{direction}}"
         }
       ],
@@ -567,7 +567,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (model) (increase(resumaker_ai_cost_usd_total[1h]))",
+          "expr": "sum by (model) (increase(vitawright_ai_cost_usd_total[1h]))",
           "legendFormat": "{{model}}"
         }
       ],
@@ -616,7 +616,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (intent) (increase(resumaker_ai_requests_total{feature=\"chat\"}[1h]))",
+          "expr": "sum by (intent) (increase(vitawright_ai_requests_total{feature=\"chat\"}[1h]))",
           "legendFormat": "{{intent}}"
         }
       ],
@@ -665,7 +665,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (feature, status) (increase(resumaker_ai_requests_total[1h]))",
+          "expr": "sum by (feature, status) (increase(vitawright_ai_requests_total[1h]))",
           "legendFormat": "{{feature}} {{status}}"
         }
       ],
@@ -714,7 +714,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(increase(resumaker_ai_repair_rounds_total[1h]))",
+          "expr": "sum(increase(vitawright_ai_repair_rounds_total[1h]))",
           "legendFormat": "repair rounds"
         },
         {
@@ -723,7 +723,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(increase(resumaker_ai_critic_rounds_total[1h]))",
+          "expr": "sum(increase(vitawright_ai_critic_rounds_total[1h]))",
           "legendFormat": "critic rounds"
         },
         {
@@ -732,7 +732,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(increase(resumaker_ai_guard_rejections_total[1h]))",
+          "expr": "sum(increase(vitawright_ai_guard_rejections_total[1h]))",
           "legendFormat": "contact-guard rejections"
         }
       ],
@@ -781,7 +781,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (result) (increase(resumaker_ai_ops_total[1h]))",
+          "expr": "sum by (result) (increase(vitawright_ai_ops_total[1h]))",
           "legendFormat": "{{result}}"
         }
       ],
@@ -830,7 +830,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "resumaker_up",
+          "expr": "vitawright_up",
           "legendFormat": "{{component}}"
         }
       ],
@@ -879,7 +879,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(resumaker_pdf_render_seconds_bucket[30m])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(vitawright_pdf_render_seconds_bucket[30m])))",
           "legendFormat": "p50"
         },
         {
@@ -888,7 +888,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(resumaker_pdf_render_seconds_bucket[30m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(vitawright_pdf_render_seconds_bucket[30m])))",
           "legendFormat": "p95"
         },
         {
@@ -897,7 +897,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(increase(resumaker_pdf_render_failures_total[30m]))",
+          "expr": "sum(increase(vitawright_pdf_render_failures_total[30m]))",
           "legendFormat": "failures / 30 min"
         }
       ],

@@ -80,7 +80,7 @@ async def run(args: argparse.Namespace) -> None:
             elif args.cmd == "token":
                 user = await _find(s, args.login)
                 token = await auth.create_api_token(s, user, args.name)
-                print(f"Access token for {user.login} ({args.name}). Shown once; it acts as this user:\n  {token}\nSet RESUMAKER_TOKEN to it in the MCP client's environment.")
+                print(f"Access token for {user.login} ({args.name}). Shown once; it acts as this user:\n  {token}\nSet VITAWRIGHT_TOKEN to it in the MCP client's environment.")
     finally:
         await engine.dispose()
 

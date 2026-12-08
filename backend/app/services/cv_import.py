@@ -17,7 +17,7 @@ from ..domain.catalog import blank_resume, get_template, make_section, new_id
 from ..domain.models import Address, Basics, Entry, Leveled, LinkItem, Resume
 from .importers import ImportRejected, FileKind, docx_to_text, html_to_text, sniff
 
-log = logging.getLogger("resumaker.import")
+log = logging.getLogger("vitawright.import")
 
 MAX_SECTIONS, MAX_ITEMS, MAX_BULLETS = 30, 80, 40
 MAX_FIELD, MAX_TEXT = 1000, 12000

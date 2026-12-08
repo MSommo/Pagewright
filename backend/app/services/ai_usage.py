@@ -27,7 +27,7 @@ from ..config import Settings
 from ..db import AiUsageRow
 from ..observability.context import request_id
 
-log = logging.getLogger("resumaker.ai_usage")
+log = logging.getLogger("vitawright.ai_usage")
 
 # Refused attempts are logged too, but a client hammering a limit shouldn't turn into a flood of rows: per user and minute,
 # only the first few are stored (the metrics still count every one).

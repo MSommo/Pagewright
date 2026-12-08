@@ -17,7 +17,7 @@ from app.services.cv_import import parse_cv
 
 pytestmark = pytest.mark.live
 API = os.environ.get("EVAL_API") or f"http://{os.environ.get('APP_HOST', 'localhost')}:{os.environ.get('API_PORT', '24011')}/api"  # `make eval-import` sets EVAL_API
-H = {"x-resumaker": "1"}
+H = {"x-vitawright": "1"}
 
 
 def truth_resume() -> Resume:

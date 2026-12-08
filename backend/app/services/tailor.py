@@ -13,7 +13,7 @@ from ..infra import Infra
 from . import resumes as repo
 from .chat import stream_chat
 
-log = logging.getLogger("resumaker.tailor")
+log = logging.getLogger("vitawright.tailor")
 
 
 async def stream_tailor(infra: Infra, rid: uuid.UUID, posting: str) -> AsyncIterator[dict[str, Any]]:

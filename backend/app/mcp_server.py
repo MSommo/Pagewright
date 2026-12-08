@@ -1,4 +1,4 @@
-"""MCP server for ResuMaker: lets Claude Desktop / Claude Code / any MCP client read and edit your CVs.
+"""MCP server for VitaWright: lets Claude Desktop / Claude Code / any MCP client read and edit your CVs.
 
     uv run python -m app.mcp_server            # stdio (what desktop clients launch)
     uv run python -m app.mcp_server --http     # streamable HTTP on http://127.0.0.1:24016/mcp (--host / --port, or MCP_HOST / MCP_HTTP_PORT)
@@ -6,7 +6,7 @@
 It talks to the same Postgres, Redis and operations engine as the web app, so edits show up in the editor.
 Deleting CVs is intentionally not exposed.
 
-Authentication: the server acts as ONE user, identified by the access token in RESUMAKER_TOKEN (create it with
+Authentication: the server acts as ONE user, identified by the access token in VITAWRIGHT_TOKEN (create it with
 `make mcp-token LOGIN=you@example.com`). Without a valid token it refuses to start. Every tool is scoped to that user's own CVs,
 exactly like the web app: another person's CV looks like it doesn't exist.
 """
@@ -42,22 +42,22 @@ from .services.tailor import stream_tailor
 from .services.improve import improve_text
 
 _infra: Infra | None = None
-_user_id: uuid.UUID | None = None  # who this server acts as; fixed at startup from RESUMAKER_TOKEN
+_user_id: uuid.UUID | None = None  # who this server acts as; fixed at startup from VITAWRIGHT_TOKEN
 PDF_DIR = Path(__file__).resolve().parents[1] / ".data" / "pdfs"
 
 
 @asynccontextmanager
 async def lifespan(_: MCPServer):
     global _infra, _user_id
-    token = os.environ.get("RESUMAKER_TOKEN", "").strip()
+    token = os.environ.get("VITAWRIGHT_TOKEN", "").strip()
     if not token:
-        sys.exit("RESUMAKER_TOKEN is not set. Create one with `make mcp-token LOGIN=<your sign-in email>` and put it in the MCP client's env.")
+        sys.exit("VITAWRIGHT_TOKEN is not set. Create one with `make mcp-token LOGIN=<your sign-in email>` and put it in the MCP client's env.")
     _infra = await Infra().start()
     async with _infra.session() as s:
         user = await auth.resolve_api_token(s, token)
     if user is None:
         await _infra.stop()
-        sys.exit("RESUMAKER_TOKEN is invalid, expired, or its user is disabled.")
+        sys.exit("VITAWRIGHT_TOKEN is invalid, expired, or its user is disabled.")
     _user_id = user.id
     try:
         yield
@@ -67,9 +67,9 @@ async def lifespan(_: MCPServer):
 
 
 mcp = MCPServer(
-    "resumaker",
+    "vitawright",
     instructions=(
-        "Tools to read and edit the signed-in user's CVs in ResuMaker (you act as that one user; you cannot see anyone else's). Start with list_resumes, "
+        "Tools to read and edit the signed-in user's CVs in VitaWright (you act as that one user; you cannot see anyone else's). Start with list_resumes, "
         "then get_resume to see ids. Personal details belong to the user's profile and are shared by all their CVs; the headline is per CV. "
         "Use apply_operations for precise edits (ids come from get_resume) or ask_assistant to delegate a natural-language request. "
         "Never invent facts about the person; ask the user when information is missing."
@@ -93,7 +93,7 @@ async def _require_ai(feature: str) -> None:
     so an administrator switching AI off takes effect without restarting this server. A refusal is in the usage log."""
     i = infra()
     if i.llm is None:
-        raise ValueError("AI is not configured on this ResuMaker server.")
+        raise ValueError("AI is not configured on this VitaWright server.")
     async with i.session() as s:
         user = await s.get(UserRow, me())
     if user is None or not user.has_ai:
@@ -240,7 +240,7 @@ async def improve_text_tool(text: str, kind: str = "text", instruction: str = ""
 
 @mcp.tool()
 async def ask_assistant(resume_id: str, instruction: str) -> dict[str, Any]:
-    """Delegate a natural-language request to ResuMaker's own LangGraph agent (route → plan → apply → repair). It edits the CV
+    """Delegate a natural-language request to VitaWright's own LangGraph agent (route → plan → apply → repair). It edits the CV
     directly and returns "undoVersionId" (pass it to restore_version to undo). Questions are answered without changing anything.
     To review changes before they are applied, use propose_changes instead."""
     await _require_ai("chat")
@@ -279,7 +279,7 @@ async def propose_changes(resume_id: str, instruction: str) -> dict[str, Any]:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 async def list_memories() -> list[dict[str, Any]]:
-    """What ResuMaker remembers about you: style preferences and facts you confirmed. The editing agent uses these."""
+    """What VitaWright remembers about you: style preferences and facts you confirmed. The editing agent uses these."""
     async with infra().session() as s:
         return [{"id": str(m.id), "kind": m.kind, "text": m.text} for m in await mem.list_memories(s, me())]
 

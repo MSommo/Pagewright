@@ -26,7 +26,7 @@ pytestmark = pytest.mark.stack
 HOST = os.environ.get("APP_HOST", "localhost")
 API = os.environ.get("EVAL_API") or f"http://{HOST}:{os.environ.get('API_PORT', '24011')}/api"
 WEB = os.environ.get("EVAL_WEB") or f"http://{HOST}:{os.environ.get('WEB_PORT', '24010')}"
-H = {"x-resumaker": "1"}
+H = {"x-vitawright": "1"}
 OUT = Path(__file__).resolve().parents[1] / "layout-parity"
 TOLERANCE = 48  # per colour channel: font smoothing and 1px edges, not a missing fill
 

@@ -16,7 +16,7 @@ from ..services import ai_usage, auth
 from . import schemas as sc
 from .deps import COOKIE, Principal, clear_session_cookie, client_ip, current, get_infra, get_session, login_rate_limit, parse_id, require_admin, set_session_cookie
 
-log = logging.getLogger("resumaker.auth")
+log = logging.getLogger("vitawright.auth")
 
 # Reachable without a session. Everything else hangs off `protected`, so a new route is private unless someone opts it out.
 public = APIRouter(prefix="/auth", tags=["auth"])

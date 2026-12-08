@@ -14,31 +14,31 @@ from .. import usage
 
 # ---------------------------------------------------------------- HTTP
 
-HTTP_REQUESTS = Counter("resumaker_http_requests_total", "HTTP requests handled by the API.", ["method", "route", "status"])
+HTTP_REQUESTS = Counter("vitawright_http_requests_total", "HTTP requests handled by the API.", ["method", "route", "status"])
 HTTP_DURATION = Histogram(
-    "resumaker_http_request_duration_seconds", "Time to the end of the response (streams: the whole stream).", ["method", "route"],
+    "vitawright_http_request_duration_seconds", "Time to the end of the response (streams: the whole stream).", ["method", "route"],
     buckets=(0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120),
 )
-REJECTED = Counter("resumaker_rejected_total", "Requests refused by a limit or an entitlement.", ["reason"])  # rate_limit, daily_limit, not_entitled, login
-UP = Gauge("resumaker_up", "Whether a dependency answers (1) or not (0), checked at scrape time.", ["component"])
-PDF_SECONDS = Histogram("resumaker_pdf_render_seconds", "Headless Chrome PDF renders (cache misses).", buckets=(0.5, 1, 2, 3, 5, 8, 13, 20, 30, 60))
-PDF_FAILURES = Counter("resumaker_pdf_render_failures_total", "PDF renders that failed.")
-CLIENT_ERRORS = Counter("resumaker_client_errors_total", "Errors reported by browsers.")
+REJECTED = Counter("vitawright_rejected_total", "Requests refused by a limit or an entitlement.", ["reason"])  # rate_limit, daily_limit, not_entitled, login
+UP = Gauge("vitawright_up", "Whether a dependency answers (1) or not (0), checked at scrape time.", ["component"])
+PDF_SECONDS = Histogram("vitawright_pdf_render_seconds", "Headless Chrome PDF renders (cache misses).", buckets=(0.5, 1, 2, 3, 5, 8, 13, 20, 30, 60))
+PDF_FAILURES = Counter("vitawright_pdf_render_failures_total", "PDF renders that failed.")
+CLIENT_ERRORS = Counter("vitawright_client_errors_total", "Errors reported by browsers.")
 
 # ---------------------------------------------------------------- AI
 
-AI_CALLS = Counter("resumaker_ai_calls_total", "Model calls.", ["model", "node", "kind", "outcome"])
-AI_CALL_SECONDS = Histogram("resumaker_ai_call_duration_seconds", "Latency of one model call.", ["model", "node"],
+AI_CALLS = Counter("vitawright_ai_calls_total", "Model calls.", ["model", "node", "kind", "outcome"])
+AI_CALL_SECONDS = Histogram("vitawright_ai_call_duration_seconds", "Latency of one model call.", ["model", "node"],
                             buckets=(0.1, 0.25, 0.5, 1, 2, 4, 8, 15, 30, 60, 120))
-AI_TOKENS = Counter("resumaker_ai_tokens_total", "Tokens, as the provider reports them (thinking counts as output).", ["model", "direction"])
-AI_COST = Counter("resumaker_ai_cost_usd_total", "Estimated spend, from AI_PRICES.", ["model"])
-AI_REQUESTS = Counter("resumaker_ai_requests_total", "AI requests (one per user action), by outcome.", ["feature", "source", "status", "intent"])
-AI_REQUEST_SECONDS = Histogram("resumaker_ai_request_duration_seconds", "One whole AI request.", ["feature"],
+AI_TOKENS = Counter("vitawright_ai_tokens_total", "Tokens, as the provider reports them (thinking counts as output).", ["model", "direction"])
+AI_COST = Counter("vitawright_ai_cost_usd_total", "Estimated spend, from AI_PRICES.", ["model"])
+AI_REQUESTS = Counter("vitawright_ai_requests_total", "AI requests (one per user action), by outcome.", ["feature", "source", "status", "intent"])
+AI_REQUEST_SECONDS = Histogram("vitawright_ai_request_duration_seconds", "One whole AI request.", ["feature"],
                                buckets=(0.25, 0.5, 1, 2, 4, 8, 15, 30, 60, 120))
-AI_REPAIRS = Counter("resumaker_ai_repair_rounds_total", "Repair rounds (the model fixing ops that failed to apply).")
-AI_CRITIC = Counter("resumaker_ai_critic_rounds_total", "Critic rounds.")
-AI_GUARD = Counter("resumaker_ai_guard_rejections_total", "Ops refused by the contact guard (links/emails/phones nobody provided).")
-AI_OPS = Counter("resumaker_ai_ops_total", "Ops the agent applied or had rejected.", ["result"])
+AI_REPAIRS = Counter("vitawright_ai_repair_rounds_total", "Repair rounds (the model fixing ops that failed to apply).")
+AI_CRITIC = Counter("vitawright_ai_critic_rounds_total", "Critic rounds.")
+AI_GUARD = Counter("vitawright_ai_guard_rejections_total", "Ops refused by the contact guard (links/emails/phones nobody provided).")
+AI_OPS = Counter("vitawright_ai_ops_total", "Ops the agent applied or had rejected.", ["result"])
 
 _settings: Any = None
 

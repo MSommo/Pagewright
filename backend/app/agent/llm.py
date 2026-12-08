@@ -18,7 +18,7 @@ MAX_OUTPUT_TOKENS = 16_384  # per call: bounds the cost of a runaway or abused r
 AI_NOT_INCLUDED = "AI features aren't included in your account."
 
 
-log = logging.getLogger("resumaker.llm")
+log = logging.getLogger("vitawright.llm")
 
 
 def _api_error(e: "errors.APIError") -> "LLMError":

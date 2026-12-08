@@ -35,9 +35,9 @@ def setup_logging(json_lines: bool, level: int = logging.INFO) -> None:
     handler = logging.StreamHandler()
     handler.addFilter(RequestIdFilter())
     handler.setFormatter(JsonFormatter() if json_lines else logging.Formatter("%(levelname)s %(name)s [%(request_id)s]: %(message)s"))
-    handler._resumaker = True  # type: ignore[attr-defined]
+    handler._vitawright = True  # type: ignore[attr-defined]
     root = logging.getLogger()
-    root.handlers[:] = [h for h in root.handlers if not getattr(h, "_resumaker", False)] + [handler]
+    root.handlers[:] = [h for h in root.handlers if not getattr(h, "_vitawright", False)] + [handler]
     root.setLevel(level)
     # uvicorn's own loggers go through the same handler (request id, JSON). Its access log repeats what the metrics count,
     # with full URLs: production keeps it quiet.

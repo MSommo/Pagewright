@@ -29,7 +29,7 @@ def test_new_ids_can_be_referenced_by_later_ops():
     r = blank_resume()
     res = apply_ops(r, [
         Op(op="add_section", sectionId="sec_x", template="custom-timeline", patch={"title": "Projects"}),
-        Op(op="add_item", sectionId="sec_x", itemId="it_1", patch={"title": "ResuMaker", "start": "2024-01", "current": True}),
+        Op(op="add_item", sectionId="sec_x", itemId="it_1", patch={"title": "VitaWright", "start": "2024-01", "current": True}),
         Op(op="update_item", sectionId="sec_x", itemId="it_1", patch={"note": "Open source"}),
     ])
     assert len(res.applied) == 3 and not res.skipped

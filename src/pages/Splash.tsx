@@ -13,13 +13,13 @@ const FEATURES: { icon: ReactNode; title: string; text: string }[] = [
   { icon: <Sparkle />, title: 'AI help, if your account includes it', text: 'Import an existing CV, polish your wording, or tailor a copy to a job posting. It works only with what is already in your CV, and you approve every change.' },
 ]
 
-/** What a signed-out visitor sees first: what ResuMaker is, and the way in. Static: it makes no authenticated calls. */
+/** What a signed-out visitor sees first: what VitaWright is, and the way in. Static: it makes no authenticated calls. */
 export default function Splash() {
   const [front, back] = useMemo(() => [sampleResume('sidebar'), sampleResume('timeline')], [])
   return (
     <div className="splash">
       <header className="splash-bar">
-        <span className="splash-brand"><span className="brand-mark" aria-hidden>R</span> ResuMaker</span>
+        <span className="splash-brand"><span className="brand-mark" aria-hidden>V</span> VitaWright</span>
         <Link to="/login" className="btn small">Sign in</Link>
       </header>
 
@@ -28,12 +28,12 @@ export default function Splash() {
           <div className="splash-copy">
             <h1 id="splash-h">One profile. Every CV you need.</h1>
             <p className="splash-lede">
-              ResuMaker keeps your details and experience in one place and turns them into clean, print-ready CVs.
+              VitaWright keeps your details and experience in one place and turns them into clean, print-ready CVs.
               Make a version for each role without retyping a thing.
             </p>
             <div className="splash-cta">
               <Link to="/login" className="btn primary large">Sign in</Link>
-              <small>ResuMaker is invite-only. Ask the person who runs it for an invite link.</small>
+              <small>VitaWright is invite-only. Ask the person who runs it for an invite link.</small>
             </div>
           </div>
           <div className="splash-art" aria-hidden>
@@ -58,7 +58,7 @@ export default function Splash() {
         <section className="splash-private" aria-labelledby="private-h">
           <h2 id="private-h">Private by design</h2>
           <p>Accounts are created by invitation only, and your CVs are visible to you alone. Not even administrators can open them.</p>
-          <Link to="/login" className="btn primary">Sign in to ResuMaker</Link>
+          <Link to="/login" className="btn primary">Sign in to VitaWright</Link>
         </section>
       </main>
     </div>

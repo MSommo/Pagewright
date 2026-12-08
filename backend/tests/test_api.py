@@ -30,7 +30,7 @@ async def test_status(client):
 
 async def test_unsafe_methods_require_the_app_header(client):
     me = (await client.get("/api/auth/me")).json()["persona"]
-    r = await client.put(f"/api/personas/{me['id']}", json={"firstName": "X"}, headers={"x-resumaker": "0"})
+    r = await client.put(f"/api/personas/{me['id']}", json={"firstName": "X"}, headers={"x-vitawright": "0"})
     assert r.status_code == 403
 
 

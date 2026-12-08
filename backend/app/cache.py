@@ -10,7 +10,7 @@ from typing import Any
 
 from redis.asyncio import Redis
 
-log = logging.getLogger("resumaker.cache")
+log = logging.getLogger("vitawright.cache")
 
 
 def digest(*parts: Any) -> str:

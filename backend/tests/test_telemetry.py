@@ -36,7 +36,7 @@ async def test_every_response_carries_a_request_id_and_a_sane_incoming_one_is_ke
 def test_json_log_lines_carry_the_request_id():
     from app.observability.context import reset_request_id, set_request_id
 
-    record = logging.LogRecord("resumaker.test", logging.WARNING, __file__, 1, "something %s", ("happened",), None)
+    record = logging.LogRecord("vitawright.test", logging.WARNING, __file__, 1, "something %s", ("happened",), None)
     t = set_request_id("req-12345678")
     try:
         RequestIdFilter().filter(record)
@@ -66,9 +66,9 @@ async def test_metrics_cover_http_ai_and_dependencies_without_ids(client, anon, 
     await ai_usage.flush()
     body = (await anon.get("/api/metrics", headers=token)).text
     assert 'route="/api/resumes/{resume_id}/chat"' in body  # the template, not the CV's id
-    assert re.search(r'resumaker_ai_calls_total\{.*node="route".*\}', body) and re.search(r'resumaker_ai_calls_total\{.*node="plan".*\}', body)
-    assert 'resumaker_ai_requests_total{feature="chat",intent="edit",source="web",status="ok"}' in body
-    assert 'resumaker_up{component="db"} 1.0' in body and "resumaker_ai_tokens_total" in body
+    assert re.search(r'vitawright_ai_calls_total\{.*node="route".*\}', body) and re.search(r'vitawright_ai_calls_total\{.*node="plan".*\}', body)
+    assert 'vitawright_ai_requests_total{feature="chat",intent="edit",source="web",status="ok"}' in body
+    assert 'vitawright_up{component="db"} 1.0' in body and "vitawright_ai_tokens_total" in body
     assert not UUID.search(body)  # no user, CV or session ids anywhere
 
 
@@ -79,7 +79,7 @@ async def test_refusals_show_up_by_reason(client, anon, infra, token):
     finally:
         infra.settings.ai_rate_limit_per_min = 1000
     await ai_usage.flush()
-    assert re.search(r'resumaker_rejected_total\{reason="rate_limit"\} [1-9]', (await anon.get("/api/metrics", headers=token)).text)
+    assert re.search(r'vitawright_rejected_total\{reason="rate_limit"\} [1-9]', (await anon.get("/api/metrics", headers=token)).text)
 
 
 # ---------------------------------------------------------------- browser errors
@@ -88,9 +88,9 @@ async def test_refusals_show_up_by_reason(client, anon, infra, token):
 async def test_browser_errors_go_through_the_api_redacted(client, anon, caplog):
     report = {"message": "x is undefined near jane@example.com +39 333 123 4567", "stack": "at f (app.js:1:2)", "path": "/editor/abc?q=secret"}
     assert (await anon.post("/api/telemetry/client-errors", json=report)).status_code == 401  # signed-in users only
-    with caplog.at_level(logging.WARNING, logger="resumaker.api"):
+    with caplog.at_level(logging.WARNING, logger="vitawright.api"):
         assert (await client.post("/api/telemetry/client-errors", json=report)).status_code == 204
-    logged = " ".join(r.getMessage() for r in caplog.records if r.name == "resumaker.api")
+    logged = " ".join(r.getMessage() for r in caplog.records if r.name == "vitawright.api")
     assert "browser error on /editor/abc:" in logged and "<email>" in logged and "<number>" in logged
     assert "jane@" not in logged and "secret" not in logged
 
@@ -98,7 +98,7 @@ async def test_browser_errors_go_through_the_api_redacted(client, anon, caplog):
 async def test_an_error_loop_in_one_tab_cannot_flood_the_logs(client, caplog):
     from app.api.routes import CLIENT_ERRORS_PER_MIN
 
-    with caplog.at_level(logging.WARNING, logger="resumaker.api"):
+    with caplog.at_level(logging.WARNING, logger="vitawright.api"):
         for _ in range(CLIENT_ERRORS_PER_MIN + 5):
             assert (await client.post("/api/telemetry/client-errors", json={"message": "boom"})).status_code == 204
     assert sum(1 for r in caplog.records if r.getMessage().startswith("browser error")) == CLIENT_ERRORS_PER_MIN

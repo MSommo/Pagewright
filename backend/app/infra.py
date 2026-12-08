@@ -88,13 +88,13 @@ class Infra:
             for thread_id in stale:
                 await self.checkpointer.adelete_thread(thread_id)
         except Exception as e:  # noqa: BLE001
-            logging.getLogger("resumaker.infra").warning("could not prune old proposals: %s", e)
+            logging.getLogger("vitawright.infra").warning("could not prune old proposals: %s", e)
 
     async def housekeeping(self, every_hours: float = 6) -> None:
         """Runs for the life of the API process: drops AI usage rows past their retention period. Best effort."""
         from .services import ai_usage
 
-        log = logging.getLogger("resumaker.infra")
+        log = logging.getLogger("vitawright.infra")
         while True:
             try:
                 async with self.session() as s:

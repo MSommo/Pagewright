@@ -49,7 +49,7 @@ function AdminOnly({ children }: { children: ReactNode }) {
 
 /**
  * Nothing but the splash, sign-in and invite pages exists until you are signed in. The server enforces it too: this is only
- * the front door. `/` introduces ResuMaker; any other address (a link to a CV, say) goes straight to sign-in and opens
+ * the front door. `/` introduces VitaWright; any other address (a link to a CV, say) goes straight to sign-in and opens
  * once you are in.
  */
 export default function App() {

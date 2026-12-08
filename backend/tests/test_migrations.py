@@ -11,7 +11,7 @@ import pytest
 from app.config import get_settings
 from tests.conftest import ADMIN_DB_URL
 
-LEGACY_DB = "resumaker_migr_test"
+LEGACY_DB = "vitawright_migr_test"
 
 
 def legacy_basics(first, last, email, headline):

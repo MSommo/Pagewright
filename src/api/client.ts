@@ -72,13 +72,13 @@ async function request(method: string, path: string, body?: unknown, init: Reque
   try {
     res = await fetch(`/api${path}`, {
       method,
-      headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), ...(method !== 'GET' ? { 'x-resumaker': '1' } : {}) },
+      headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), ...(method !== 'GET' ? { 'x-vitawright': '1' } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       ...init,
     })
   } catch (e) {
     if (init.signal?.aborted) throw e // cancelled on purpose (AbortError), not a network problem
-    throw new ApiError('Can’t reach the ResuMaker API. Is it running? (npm run infra && npm run api)', 0)
+    throw new ApiError('Can’t reach the VitaWright API. Is it running? (npm run infra && npm run api)', 0)
   }
   if (!res.ok) {
     const data = await res.json().catch(() => null)
@@ -91,12 +91,12 @@ async function request(method: string, path: string, body?: unknown, init: Reque
 
 /** A 401 anywhere (session expired, ended elsewhere, user disabled) sends the app back to the sign-in page. Sign-in's own 401 is just "wrong password". */
 /** An administrator turned AI off for this account while it was signed in: the server refused an AI request. */
-export const AI_REVOKED = 'resumaker:ai-revoked'
+export const AI_REVOKED = 'vitawright:ai-revoked'
 function notifyIfAiRevoked(status: number, message: unknown) {
   if (status === 403 && typeof message === 'string' && message.startsWith("AI features aren't included") /* the server's AI_NOT_INCLUDED */) window.dispatchEvent(new Event(AI_REVOKED))
 }
 
-export const UNAUTHORIZED = 'resumaker:unauthorized'
+export const UNAUTHORIZED = 'vitawright:unauthorized'
 function notifyIfSignedOut(path: string, status: number) {
   if (status === 401 && !path.startsWith('/auth/login') && !path.startsWith('/auth/accept')) window.dispatchEvent(new Event(UNAUTHORIZED))
 }
@@ -203,7 +203,7 @@ export const getAiUsage = (id: string, signal?: AbortSignal) => json<AiUsageDeta
 
 /** A JavaScript error, for the server's logs (and its error tracker, if configured). Never throws: reporting must not cause errors. */
 export const reportClientError = (body: { message: string; stack?: string; path: string; release?: string }) =>
-  fetch('/api/telemetry/client-errors', { method: 'POST', headers: { 'content-type': 'application/json', 'x-resumaker': '1' }, body: JSON.stringify(body), keepalive: true }).catch(() => undefined)
+  fetch('/api/telemetry/client-errors', { method: 'POST', headers: { 'content-type': 'application/json', 'x-vitawright': '1' }, body: JSON.stringify(body), keepalive: true }).catch(() => undefined)
 
 export interface Invite {
   user: AdminUser
@@ -338,10 +338,10 @@ export async function importCv(personaId: string, file: File, signal?: AbortSign
   let res: Response
   try {
     // No content-type header: the browser adds the multipart boundary itself.
-    res = await fetch(`/api/personas/${personaId}/imports/cv`, { method: 'POST', headers: { 'x-resumaker': '1' }, body, signal })
+    res = await fetch(`/api/personas/${personaId}/imports/cv`, { method: 'POST', headers: { 'x-vitawright': '1' }, body, signal })
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw e
-    throw new ApiError('Can’t reach the ResuMaker API.', 0)
+    throw new ApiError('Can’t reach the VitaWright API.', 0)
   }
   if (!res.ok) {
     const data = await res.json().catch(() => null)

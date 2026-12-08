@@ -14,7 +14,7 @@ Remember what is useful across sessions, per persona.
 
 Full design: **[phase-6-job-import.md](phase-6-job-import.md)**.
 
-Summary: paste a link instead of the posting text, see what was read, then tailor as today. The built-in fetcher handles open pages only (schema.org `JobPosting` data first, then readable text, then optionally Chrome) behind strict server-side-request-forgery protection: validated and pinned addresses, hand-followed redirects, size and time caps, robots.txt, and a blocklist for sites that forbid automated access. Indeed has an official MCP server, best used **beside** ResuMaker's in Claude Code or Desktop rather than called from ResuMaker; LinkedIn has no official one and its community servers put your account at risk, so LinkedIn stays paste-only. Deferred on 2026-11-20.
+Summary: paste a link instead of the posting text, see what was read, then tailor as today. The built-in fetcher handles open pages only (schema.org `JobPosting` data first, then readable text, then optionally Chrome) behind strict server-side-request-forgery protection: validated and pinned addresses, hand-followed redirects, size and time caps, robots.txt, and a blocklist for sites that forbid automated access. Indeed has an official MCP server, best used **beside** VitaWright's in Claude Code or Desktop rather than called from VitaWright; LinkedIn has no official one and its community servers put your account at risk, so LinkedIn stays paste-only. Deferred on 2026-11-20.
 
 ## Phase 7: Import a CV from HTML, DOCX or PDF, done
 
