@@ -18,10 +18,10 @@ import { CardFace, HeaderBlock, ZoneBox, type Landing } from '../editor/Structur
 import { HeaderEditor } from '../editor/HeaderEditor'
 import { layouts, getLayout } from '../layouts/registry'
 import { fullName } from '../model/format'
-import { zoneSections, stashed } from '../model/sections'
+import { inBody, zoneSections, stashed } from '../model/sections'
 import { TEMPLATES, getTemplate, type Template } from '../model/templates'
 import type { Resume, Section } from '../model/types'
-import { pickZone, place, stash, zoneAccepts } from '../state/ops'
+import { pickZone, placeIn, stash, zoneAccepts } from '../state/ops'
 import { parseImport } from '../state/storage'
 import { useResume } from '../state/ResumeContext'
 
@@ -132,9 +132,12 @@ export default function EditorPage() {
   const headerOpen = selectedId === '@header'
   const removed = useMemo(() => stashed(resume), [resume])
 
+  /** The editor column a stored zone is shown in. */
+  const columnOf = (zone: string | null) => (inBody(zone) && layout.zones.some((z) => z.id === 'body') ? 'body' : zone)
+
   const infoOf = (d: DragData): Active | null => {
     const s = d.type === 'template' ? getTemplate(d.tid)?.make() : resume.sections.find((x) => x.id === d.id)
-    return s ? { id: d.type === 'template' ? null : s.id, kind: s.kind, icon: s.icon, from: d.type === 'section' ? s.zone : null } : null
+    return s ? { id: d.type === 'template' ? null : s.id, kind: s.kind, icon: s.icon, from: d.type === 'section' ? columnOf(s.zone) : null } : null
   }
 
   const onDragStart = (e: DragStartEvent) => {
@@ -180,8 +183,9 @@ export default function EditorPage() {
     }
     if (sameSlot(at, d.origin)) return
     setResume((r) => {
-      const rest = r.sections.filter((s) => s.zone === at.zone && s.id !== sec.id)
-      return { ...r, sections: place(r.sections, sec, at.zone, rest[at.index]?.id ?? null) }
+      const rest = zoneSections(r, at.zone).filter((s) => s.id !== sec.id)
+      const prefer = d.data.type === 'template' ? getTemplate(d.data.tid)?.zone : undefined
+      return placeIn(r, sec, at.zone, rest[at.index]?.id ?? null, prefer)
     })
   }
 
@@ -204,13 +208,13 @@ export default function EditorPage() {
   const addTemplate = (t: Template) => {
     const made = t.make()
     const zone = pickZone(layout, made.kind, t.zone, made.icon)
-    if (zone) setResume((r) => ({ ...r, sections: place(r.sections, made, zone, null) }))
+    if (zone) setResume((r) => placeIn(r, made, zone, null, t.zone))
   }
   const addRemoved = (id: string) =>
     setResume((r) => {
       const sec = r.sections.find((s) => s.id === id)
       const zone = sec && pickZone(layout, sec.kind, undefined, sec.icon)
-      return sec && zone ? { ...r, sections: place(r.sections, sec, zone, null) } : r
+      return sec && zone ? placeIn(r, sec, zone, null) : r
     })
   // Removing a card is one click: offer to take it back for a few seconds. (It is also kept in Components.)
   const [undo, setUndo] = useState<{ sec: Section; index: number } | null>(null)

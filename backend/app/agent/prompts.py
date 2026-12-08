@@ -40,7 +40,7 @@ Operations ("patch" holds only the fields to set):
 - update_section {sectionId, patch}: title, text (kind "text" only), icon, job (kind "entries" only).
 - add_section {sectionId: NEW id, template, zone?, position?, patch?}: template is a template id from the catalog; patch may set title/text.
 - remove_section {sectionId}: takes it out of the CV (its content is kept in the drawer).
-- move_section {sectionId, zone, position?}: position is a 0-based index within the zone.
+- move_section {sectionId, zone, position?}: position is a 0-based index within the zone. One-column layouts have a single "body" zone: use it there (sections still carry "side" or "main", which only two-column layouts show).
 - add_item {sectionId, itemId: NEW id, position?, patch}: adds an entry (kind "entries": title, organisation, location, start, end, current, note, description, bullets), a skill (kind "levels": name, level) or a link (kind "links": label, url).
 - update_item {sectionId, itemId, patch}: same fields as add_item.
 - remove_item {sectionId, itemId}.

@@ -1,4 +1,5 @@
-from app.domain.catalog import blank_resume, sample_resume
+from app.domain.catalog import blank_resume, body_sections, sample_resume
+from app.domain.diff import diff_resumes
 from app.domain.models import EntriesSection, LevelsSection
 from app.domain.ops import Op, apply_ops
 
@@ -121,3 +122,23 @@ def test_switching_layout_keeps_header_sections_in_the_header():
     prof = next(s for s in r.sections if s.title == "Profile")
     r = apply_ops(r, [Op(op="move_section", sectionId=prof.id, zone="header"), Op(op="set_layout", layoutId="timeline")]).resume
     assert next(s for s in r.sections if s.title == "Profile").zone == "header"
+
+
+def test_one_column_order_is_independent_of_the_two_column_arrangement():
+    r = sample_resume("sidebar")
+    plain = apply_ops(r, [Op(op="set_layout", layoutId="plain")]).resume
+    assert [(s.id, s.zone) for s in plain.sections] == [(s.id, s.zone) for s in r.sections]
+    skills = next(s for s in plain.sections if s.title == "Skills")
+
+    res = apply_ops(plain, [Op(op="move_section", sectionId=skills.id, zone="body", position=0)])
+    assert res.applied == ["Moved “Skills” to Body"]
+    assert body_sections(res.resume)[0].id == skills.id
+    assert diff_resumes(plain, res.resume) == ["Reordered the sections"]
+    back = apply_ops(res.resume, [Op(op="set_layout", layoutId="sidebar")]).resume
+    assert [(s.id, s.zone) for s in back.sections] == [(s.id, s.zone) for s in r.sections]
+
+
+def test_one_column_new_sections_go_last_and_get_a_column():
+    res = apply_ops(sample_resume("plain"), [Op(op="add_section", template="custom-levels", zone="body")])
+    added = body_sections(res.resume)[-1]
+    assert (added.title, added.zone) == ("New list", "side")

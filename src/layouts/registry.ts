@@ -46,6 +46,12 @@ export interface LayoutDef {
 const SIDE: Zone = { id: 'side', label: 'Sidebar', hint: 'Narrow column: details, skills, links, short text', accepts: ['details', 'text', 'levels', 'links'] }
 const MAIN: Zone = { id: 'main', label: 'Main column', hint: 'Wide column: profile and dated entries', accepts: ['text', 'entries'] }
 
+/**
+ * The single column of a one-column layout. It is not a stored zone: sections keep `side` / `main` (so two-column layouts
+ * get their arrangement back) and the column's own order is `Resume.order`.
+ */
+const BODY: Zone = { id: 'body', label: 'Body', hint: 'One column: sections appear in this order', accepts: ['details', 'text', 'entries', 'levels', 'links'] }
+
 /** A few pre-determined components may sit in the CV's header, under the name. Keep it LAST in `zones`: nothing is auto-placed into it. */
 const HEADER: Zone = { id: 'header', label: 'Header', hint: 'Profile or Personal details, under your name', accepts: ['details', 'text:user'] }
 
@@ -70,14 +76,14 @@ export const layouts: LayoutDef[] = [
     id: 'document',
     name: 'JSON Document',
     description: 'The CV as a stored JSON document: keys, nesting, brackets and syntax colours in monospace.',
-    zones: [SIDE, MAIN, HEADER],
+    zones: [BODY, HEADER],
     Component: DocumentLayout,
   },
   {
     id: 'terminal',
     name: 'Terminal',
     description: 'A dark shell session: prompt lines, commands and output, in phosphor green on black.',
-    zones: [SIDE, MAIN, HEADER],
+    zones: [BODY, HEADER],
     Component: TerminalLayout,
   },
   {
@@ -121,14 +127,14 @@ export const layouts: LayoutDef[] = [
     id: 'swiss',
     name: 'Swiss Grid',
     description: 'International style: a strict grid, oversized numerals and one signal red.',
-    zones: [SIDE, MAIN, HEADER],
+    zones: [BODY, HEADER],
     Component: SwissLayout,
   },
   {
     id: 'plain',
     name: 'Plain',
     description: 'One quiet column, no colour, no decoration: the safest layout for applicant tracking systems.',
-    zones: [SIDE, MAIN, HEADER],
+    zones: [BODY, HEADER],
     Component: PlainLayout,
   },
   {
@@ -181,7 +187,7 @@ export const layouts: LayoutDef[] = [
     id: 'chambers',
     name: 'Chambers',
     description: 'Traditional legal style: justified serif text, numbered sections and formal rules.',
-    zones: [SIDE, MAIN, HEADER],
+    zones: [BODY, HEADER],
     Component: ChambersLayout,
   },
   {

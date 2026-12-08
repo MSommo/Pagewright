@@ -103,6 +103,8 @@ export interface Resume {
   layoutId: string
   basics: Basics
   sections: Section[]
+  /** Section ids in the order one-column layouts show them. Empty or missing: main column first, then sidebar. */
+  order?: Id[]
 }
 
 export const KIND_LABEL: Record<SectionKind, string> = {

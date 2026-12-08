@@ -35,7 +35,7 @@ from langgraph.types import Send, interrupt
 from pydantic import BaseModel, Field
 
 from .. import usage
-from ..domain.catalog import LAYOUTS, TEMPLATES
+from ..domain.catalog import LAYOUTS, TEMPLATES, body_sections, in_body, one_column
 from ..observability import tracing
 from ..domain.diff import diff_resumes, field_changes
 from ..domain.models import Resume
@@ -247,7 +247,10 @@ def snapshot(r: Resume, section_ids: list[str] | None = None, item_ids: list[str
     b = r.basics.model_dump()
     addr = b.pop("address")
     secs = []
-    for s in r.sections:
+    sections = r.sections
+    if one_column(r.layoutId):  # list them as the page shows them, so `position` means what the model sees
+        sections = [*body_sections(r), *(s for s in r.sections if not in_body(s.zone))]
+    for s in sections:
         if section_ids and s.id not in section_ids:
             continue
         d = s.model_dump()

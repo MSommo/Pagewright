@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { entryDates } from '../../model/dates'
 import { locationLine } from '../../model/format'
-import { zoneSections } from '../../model/sections'
+import { bodySections } from '../../model/sections'
 import type { Entry, Resume, Section } from '../../model/types'
 import { Paginated, type Unit } from '../Paginated'
 import { bodyPieces, detailRows, levelPct } from '../kit'
@@ -86,7 +86,7 @@ function rows(sec: Section, r: Resume): R[] {
 
 export function SwissLayout({ resume: r }: { resume: Resume }) {
   const b = r.basics
-  const secs = [...zoneSections(r, 'side'), ...zoneSections(r, 'main')]
+  const secs = bodySections(r)
   let n = 0
   const main: Unit[] = secs.flatMap((sec) => {
     const rs = rows(sec, r)

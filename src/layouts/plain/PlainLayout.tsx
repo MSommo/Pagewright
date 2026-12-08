@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { entryDates } from '../../model/dates'
 import { locationLine } from '../../model/format'
-import { zoneSections } from '../../model/sections'
+import { bodySections } from '../../model/sections'
 import { LEVEL_LABEL, type Basics, type Entry, type Resume, type Section } from '../../model/types'
 import { Paginated, type Unit } from '../Paginated'
 import { detailRows, entryPieces, withHeading } from '../kit'
@@ -74,7 +74,7 @@ function sectionUnits(sec: Section, b: Basics): Unit[] {
 
 export function PlainLayout({ resume: r }: { resume: Resume }) {
   const b = r.basics
-  const units = [...zoneSections(r, 'main'), ...zoneSections(r, 'side')].flatMap((s) => sectionUnits(s, b))
+  const units = bodySections(r).flatMap((s) => sectionUnits(s, b))
   const name = [b.firstName, b.lastName].filter(Boolean).join(' ')
   const contact = [locationLine(b), b.phone, b.email].filter(Boolean)
 

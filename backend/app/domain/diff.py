@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .catalog import get_layout
+from .catalog import body_sections, get_layout, in_body, one_column
 from .models import Resume, Section
 
 
@@ -32,6 +32,8 @@ def _changed_fields(a: Any, b: Any) -> list[str]:
 
 
 def _zone_label(layout_id: str, zone: str) -> str:
+    if one_column(layout_id) and in_body(zone):
+        zone = "body"
     return next((z.label for z in get_layout(layout_id).zones if z.id == zone), zone)
 
 
@@ -66,7 +68,8 @@ def diff_resumes(old: Resume, new: Resume) -> list[str]:
         if o.title != n.title:
             out.append(f"Renamed section “{o.title}” → “{n.title}”")
         title = n.title
-        if o.zone != n.zone:
+        # side <-> main is invisible in a one-column layout
+        if o.zone != n.zone and not (one_column(new.layoutId) and in_body(o.zone) and in_body(n.zone)):
             if n.zone is None:
                 out.append(f"Removed “{title}” from the CV")
             elif o.zone is None:
@@ -100,11 +103,14 @@ def diff_resumes(old: Resume, new: Resume) -> list[str]:
                 out.append(f"Reordered the items in “{title}”")
 
     # Section order within the CV (only among sections present in both and shown).
-    shown_old = [s.id for s in old.sections if s.zone is not None and s.id in news and news[s.id].zone is not None]
-    shown_new = [s.id for s in new.sections if s.zone is not None and s.id in olds and olds[s.id].zone is not None]
+    column = one_column(new.layoutId)
+    before = body_sections(old) if column else [s for s in old.sections if s.zone is not None]
+    after = body_sections(new) if column else [s for s in new.sections if s.zone is not None]
+    shown_old = [s.id for s in before if s.id in news and news[s.id].zone is not None]
+    shown_new = [s.id for s in after if s.id in olds and olds[s.id].zone is not None]
     if sorted(shown_old) == sorted(shown_new) and shown_old != shown_new:
         # Moves between columns are already reported above; report order changes only when everything stayed put.
-        if all(olds[i].zone == news[i].zone for i in shown_old):
+        if column or all(olds[i].zone == news[i].zone for i in shown_old):
             out.append("Reordered the sections")
     return out
 

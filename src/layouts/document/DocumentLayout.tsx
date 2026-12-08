@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import { fullName, locationLine } from '../../model/format'
-import { zoneSections } from '../../model/sections'
+import { bodySections, zoneSections } from '../../model/sections'
 import type { Basics, Entry, Resume, Section } from '../../model/types'
 import { detailRows } from '../kit'
 import { Paginated, type Unit } from '../Paginated'
@@ -232,8 +232,8 @@ export function DocumentLayout({ resume: r }: { resume: Resume }) {
   const location = locationLine(b)
   const extras = headerHasExtras(r)
 
-  // One column: side sections first, then main sections.
-  const secs = [...zoneSections(r, 'side'), ...zoneSections(r, 'main')].filter((s) => hasContent(s, b))
+  // One column, in the order set in the editor.
+  const secs = bodySections(r).filter((s) => hasContent(s, b))
   const used = new Set(['name', 'headline', 'email', 'phone', 'location', 'summary'])
   const keys = secs.map((s) => {
     const base = camel(s.title, s.kind)

@@ -107,6 +107,7 @@ class Resume(_Model):
     layoutId: str = "sidebar"  # noqa: N815
     basics: Basics = Field(default_factory=Basics)
     sections: list[Section] = Field(default_factory=list)
+    order: list[str] = Field(default_factory=list)  # one-column layouts' section order; empty = main column, then sidebar
 
     @property
     def display_name(self) -> str:
