@@ -34,37 +34,53 @@ You need Docker and a Gemini key. There are **two completely separate stacks**, 
 | Purpose | The app you use, with your real data | A throwaway copy for testing changes |
 | Built from | A git tag (`stable-1`), never the working tree | The working tree |
 | Code in containers | Baked into the image: no bind mounts, no hot reload | Baked in too (`HOT=1` adds bind mounts and hot reload) |
-| Web (nginx) | **5174** | **5180** |
-| API / Postgres / Redis | 8100 / 5433 / 6380 (`STABLE_API_PORT`, `STABLE_PG_PORT`, `STABLE_REDIS_PORT`) | 8180 / 5434 / 6381 (`API_PORT`, `SCRATCH_PG_PORT`, `SCRATCH_REDIS_PORT`) |
+| Web (nginx) | **24000** | **24010** |
+| API / Postgres / Redis | 24001 / 24002 / 24003 (`STABLE_API_PORT`, `STABLE_PG_PORT`, `STABLE_REDIS_PORT`) | 24011 / 24012 / 24013 (`API_PORT`, `SCRATCH_PG_PORT`, `SCRATCH_REDIS_PORT`) |
 | Data | volume `resumaker_resumaker-pgdata` | volume `resumaker-scratch_scratch-pgdata` (empty, disposable) |
 
 ```bash
 cp .env.example .env                 # add GEMINI_API_KEY
 
 # Scratch: try the current code
-make stack                           # build from the working tree, start, wait until healthy → http://localhost:5180
+make stack                           # build from the working tree, start, wait until healthy → http://localhost:24010
 make stack HOT=1                     # same, with hot reload (Vite HMR + uvicorn --reload)
 make test                            # backend tests against the scratch database
 make scratch-reset                   # wipe the scratch stack completely (asks first)
 
 # Stable: the app you use
 make stable-build                    # build images from git tag stable-1 (STABLE_TAG=… for another tag)
-make stable-up                       # start / update → http://localhost:5174
+make stable-up                       # start / update → http://localhost:24000
 make stable-expose                   # reachable from your local network (see below); make stable-hide undoes it
 make stable-backup                   # dump the real database to backups/
 ```
 
-`make` lists every target (logs, MCP, graph, personas, PDFs, migrations…). If something already uses a port, `make` names the process and you can override it, e.g. `make stack WEB_PORT=5181`. Every address the Makefile prints or uses is built from variables (`APP_HOST`, `WEB_PORT`, `API_PORT`, `SCRATCH_PG_PORT`, `SCRATCH_REDIS_PORT`, `DEV_WEB_PORT`, `MCP_HOST`, `MCP_HTTP_PORT`), and the API itself has no built-in database or Redis address: they come from the environment (`.env.example` lists the local values).
+`make` lists every target (logs, MCP, graph, personas, PDFs, migrations…). If something already uses a port, `make` names the process and you can override it, e.g. `make stack WEB_PORT=24040`. Every address the Makefile prints or uses is built from variables (`APP_HOST`, `WEB_PORT`, `API_PORT`, `SCRATCH_PG_PORT`, `SCRATCH_REDIS_PORT`, `DEV_WEB_PORT`, `MCP_HOST`, `MCP_HTTP_PORT`), and the API itself has no built-in database or Redis address: they come from the environment (`.env.example` lists the local values).
 
 **To release a new stable build:** commit, `git tag -a stable-2 -m "…"`, `make stable-build STABLE_TAG=stable-2`, then `make stable-up STABLE_TAG=stable-2`. The database is migrated on startup, so take a `make stable-backup` first.
 
-**Local network.** `make stable-expose` publishes only the web port on all interfaces (`http://<your-ip>:5174`, or `http://<hostname>.local:5174`); the API, Postgres and Redis stay on localhost. Traffic is plain HTTP, so passwords and sessions cross that network unencrypted: only do this on a network you trust (not guest Wi-Fi), or put a TLS proxy in front and set `PUBLIC_URL=https://…` in `.env` (cookies then become `Secure`).
+**Local network.** `make stable-expose` publishes only the web port on all interfaces (`http://<your-ip>:24000`, or `http://<hostname>.local:24000`); the API, Postgres and Redis stay on localhost. Traffic is plain HTTP, so passwords and sessions cross that network unencrypted: only do this on a network you trust (not guest Wi-Fi), or put a TLS proxy in front and set `PUBLIC_URL=https://…` in `.env` (cookies then become `Secure`).
 
 Frontend dependency changes need a rebuild (`make build-web`) unless you use `HOT=1`, where the `web` container runs `npm install` on every start.
 
 **Without Docker for the app:** `make infra` starts just the scratch Postgres and Redis, then `make local-api` and `make local-web` run the API and frontend on the host (needs Node 22+, [uv](https://docs.astral.sh/uv/) and Chrome). Host-side commands default to the **scratch** database, never the stable one.
 
 **Layout parity (required for every layout, including future ones).** A layout must look the same on screen, in the browser's Print dialog and in the downloaded PDF; backgrounds (skill bars, rules, dots) are the usual casualty, which is why the shared `.pg` wrapper forces `print-color-adjust: exact`. `make check-layouts` (needs `make stack`, and `EVAL_LOGIN` / `EVAL_PASSWORD` for a user) renders every layout in the catalog, compares the three side by side (images in `backend/layout-parity/`) and fails if any painted background is missing. A new layout needs no test code, it is picked up from the catalog, but it must pass this before it is merged. Build layouts on `Paginated` and draw bars/rules with CSS backgrounds or borders, never rely on the browser printing them by default.
+
+### Ports
+
+Every project on this machine owns a block of 100 host ports, so containers from different projects never collide. Only the host side of a published port (`HOST:CONTAINER`) moves; ports inside containers are unchanged. This project's block is **24000-24099**. The stable and the scratch stack use different ports, so both can run together.
+
+| Port | Stable stack | Scratch stack |
+|------|--------------|---------------|
+| Web (nginx) | `24000` `STABLE_WEB_PORT` | `24010` `WEB_PORT` |
+| API | `24001` `STABLE_API_PORT` | `24011` `API_PORT` |
+| PostgreSQL (`127.0.0.1`) | `24002` `STABLE_PG_PORT` | `24012` `SCRATCH_PG_PORT` |
+| Redis (`127.0.0.1`) | `24003` `STABLE_REDIS_PORT` | `24013` `SCRATCH_REDIS_PORT` |
+
+Host tools (outside Docker): Vite dev server `24014` (`DEV_WEB_PORT`, `make local-web`), Vite preview `24015`, MCP over HTTP `24016` (`MCP_HTTP_PORT`).
+
+Override on the command line (`make stack WEB_PORT=24040 API_PORT=24041`) or, for the stable stack, in the git-ignored `stable.env`.
+Only the stable web port can be exposed to the local network (`make stable-expose`); the rest stay on `127.0.0.1`. CI uses its own service ports and does not depend on these.
 
 ## Text formatting
 
@@ -147,7 +163,7 @@ Lets Claude Desktop / Claude Code list, read, edit, improve and export your CVs.
 claude mcp add resumaker -- docker compose -f "$(pwd)/docker-compose.stable.yml" run --rm -T mcp
 
 # Against the scratch stack instead (empty database, for experiments): make mcp  /  make mcp-local
-#   HTTP instead of stdio (scratch database):  make mcp-http   →  http://127.0.0.1:8101/mcp
+#   HTTP instead of stdio (scratch database):  make mcp-http   →  http://127.0.0.1:24016/mcp
 ```
 
 Claude Desktop (`claude_desktop_config.json`):

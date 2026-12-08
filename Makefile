@@ -1,8 +1,9 @@
 # ResuMaker: every way to build, run, test and poke the project. `make` (or `make help`) lists the targets.
 #
+# Host ports: ResuMaker owns 24000-24099 (see "Ports" in README.md and ../PORTS.md).
 # Two completely separate stacks:
-#   STABLE   (stable-*)  your real data, pre-built images from a git tag, nothing here can change it. http://localhost:5174
-#   SCRATCH  (the rest)  a throwaway copy with its own database, built from the working tree.       http://localhost:5180
+#   STABLE   (stable-*)  your real data, pre-built images from a git tag, nothing here can change it. http://localhost:24000
+#   SCRATCH  (the rest)  a throwaway copy with its own database, built from the working tree.       http://localhost:24010
 #
 # Every address below is built from variables (APP_HOST, *_PORT), so `make <target> APP_HOST=… WEB_PORT=…` moves it.
 #
@@ -20,13 +21,13 @@ COMPOSE  := docker compose -f docker-compose.yml $(if $(HOT),-f docker-compose.h
 # DEV_WEB_PORT: the Vite dev server of `make local-web`.
 # MCP_HOST: `make mcp-http` binds here. Keep it on loopback: the server acts as one user without asking who is calling.
 APP_HOST           ?= localhost
-WEB_PORT           ?= 5180
-API_PORT           ?= 8180
-SCRATCH_PG_PORT    ?= 5434
-SCRATCH_REDIS_PORT ?= 6381
-DEV_WEB_PORT       ?= 5173
+WEB_PORT           ?= 24010
+API_PORT           ?= 24011
+SCRATCH_PG_PORT    ?= 24012
+SCRATCH_REDIS_PORT ?= 24013
+DEV_WEB_PORT       ?= 24014
 MCP_HOST           ?= 127.0.0.1
-MCP_HTTP_PORT      ?= 8101
+MCP_HTTP_PORT      ?= 24016
 # docker-compose.yml reads these for the published host ports and the invite-link address.
 export APP_HOST WEB_PORT API_PORT SCRATCH_PG_PORT SCRATCH_REDIS_PORT
 WEB_URL = http://$(APP_HOST):$(WEB_PORT)
@@ -39,10 +40,10 @@ SCRATCH_ENV    = DATABASE_URL=$(SCRATCH_DB) REDIS_URL=$(SCRATCH_REDIS)
 # The stable stack (docker-compose.stable.yml): pre-built images from a git tag, no bind mounts, your real data.
 -include stable.env               # local, git-ignored: written by `make stable-expose` / `stable-hide`
 STABLE_TAG      ?= stable
-STABLE_WEB_PORT ?= 5174
-STABLE_API_PORT ?= 8100
-STABLE_PG_PORT  ?= 5433
-STABLE_REDIS_PORT ?= 6380
+STABLE_WEB_PORT ?= 24000
+STABLE_API_PORT ?= 24001
+STABLE_PG_PORT  ?= 24002
+STABLE_REDIS_PORT ?= 24003
 # STABLE_BIND: 0.0.0.0 = reachable from the local network (no comment after the value: make would keep the spaces).
 STABLE_BIND     ?= 127.0.0.1
 STABLE_URL       = http://$(APP_HOST):$(STABLE_WEB_PORT)
@@ -375,7 +376,7 @@ check-ports:
 		who=$$(lsof -nP -iTCP:$$p -sTCP:LISTEN 2>/dev/null | awk 'NR>1 && tolower($$1) !~ /docker|com.docke|vpnkit/ {print $$1" (pid "$$2")"; exit}'); \
 		if [ -n "$$who" ]; then \
 			echo "✗ Port $$p is in use by $$who."; \
-			echo "  Stop it, or pick another port, e.g.:  make $(MAKECMDGOALS) WEB_PORT=5174 API_PORT=8101"; \
+			echo "  Stop it, or pick another port, e.g.:  make $(MAKECMDGOALS) WEB_PORT=24040 API_PORT=24041"; \
 			exit 1; \
 		fi; \
 	done
